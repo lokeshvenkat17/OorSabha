@@ -274,6 +274,14 @@ public sealed class DailyNeedsTests : IAsyncLifetime
 
         await using var db = Context();
         var order = await db.Set<Order>().SingleAsync(o => o.Id == orderId, Ct);
+        var deliveredAt = order.DeliveredAt!.Value;
+        var report = await Villora.Modules.Commerce.Application.CommerceService.CommissionReportAsync(db, deliveredAt, deliveredAt.AddDays(1), Ct);
+        var shop = Assert.Single(report);
+        Assert.Equal(_sellerId, shop.SellerId);
+        Assert.Equal(1, shop.DeliveredOrders);
+        Assert.Equal(16000, shop.SalesPaise);
+        Assert.Equal(1200, shop.CommissionPaise);
+        Assert.Empty(await Villora.Modules.Commerce.Application.CommerceService.CommissionReportAsync(db, deliveredAt.AddDays(-1), deliveredAt, Ct));
         Assert.Equal("upi", order.PaymentMethod);
         Assert.Equal("+919000000101", order.ContactPhone);
     }

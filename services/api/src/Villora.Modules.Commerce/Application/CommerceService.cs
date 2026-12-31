@@ -413,9 +413,9 @@ public sealed class CommerceService(TimeProvider clock)
                 join s in db.Set<Seller>().AsNoTracking() on o.SellerId equals s.Id
                 where o.Status == OrderStatus.Delivered && o.DeliveredAt >= since && o.DeliveredAt < until
                 group new { o, s } by new { s.Id, s.ShopName } into g
+                orderby g.Key.ShopName, g.Key.Id
                 select new CommissionLine(
                     g.Key.Id, g.Key.ShopName, g.Count(), g.Sum(x => x.o.SubtotalPaise), g.Sum(x => x.o.CommissionPaise ?? 0)))
-            .OrderBy(l => l.ShopName)
             .ToListAsync(ct);
     }
 

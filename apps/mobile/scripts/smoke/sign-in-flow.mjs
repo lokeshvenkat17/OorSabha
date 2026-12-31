@@ -18,7 +18,8 @@ if (!PHONE || !CODE) {
 }
 const SHOT_DIR = process.env.SHOT_DIR ?? join(tmpdir(), 'villora-smoke');
 mkdirSync(SHOT_DIR, { recursive: true });
-const S = (n) => join(SHOT_DIR, `signin-${n}.png`);
+const mobile = process.argv[2] === 'mobile';
+const S = (n) => join(SHOT_DIR, `${mobile ? 'mobile' : 'desktop'}-signin-${n}.png`);
 
 const results = [];
 const check = (name, ok) => {
@@ -26,7 +27,7 @@ const check = (name, ok) => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`);
 };
 
-const b = await launch({ width: 1280, height: 860, port: 9335 });
+const b = await launch({ width: mobile ? 400 : 1280, height: 860, mobile, port: 9335 });
 // Replaces a field's text the way a user would: focus, select all, type.
 const typeInto = async (label, text) => {
   await b.clickLabel(label);

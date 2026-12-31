@@ -17,6 +17,8 @@ export async function launch({ width = 1440, height = 900, mobile = false, port 
     CHROME,
     [
       '--headless=new',
+      '--remote-debugging-address=127.0.0.1',
+      '--disable-background-networking',
       `--remote-debugging-port=${port}`,
       `--user-data-dir=${profile}`,
       '--no-first-run',
@@ -108,9 +110,7 @@ export async function launch({ width = 1440, height = 900, mobile = false, port 
         if ((await api.text()).includes(needle)) return true;
         await sleep(150);
       }
-      throw new Error(
-        `Timed out waiting for text: ${needle}\n--- page text ---\n${(await api.text()).slice(0, 600)}`,
-      );
+      throw new Error(`Timed out waiting for text: ${needle}`);
     },
     async hasText(needle) {
       return (await api.text()).includes(needle);
