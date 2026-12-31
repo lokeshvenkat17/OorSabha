@@ -118,3 +118,21 @@ textarea {
   border: 1px solid #59725f;
   border-radius: 0.4rem;
 }
+.office-contacts {
+  margin-top: 1.5rem;
+}
+.office-contacts article {
+  padding-block: 1rem;
+  border-top: 1px solid #d9e4dd;
+  margin-top: 1rem;
+}
+.office-contacts article h4 {
+  margin-block: 0;
+  font-size: 1.1rem;
+}
+.office-contacts a {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  margin: 0;
+}

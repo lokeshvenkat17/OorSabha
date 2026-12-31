@@ -162,6 +162,33 @@
     "rsvpSimulated": "Demo: your response is stored on this device only. The organizer is not notified.",
     "endsAt": "Ends {{time}}"
   },
+  "contacts": {
+    "title": "Reviewed office contacts",
+    "policy": "Only office landlines published by the institution appear here, after independent review. Personal numbers and contact requests are not listed.",
+    "line": "Office landline: {{number}}",
+    "basis": "Publication basis: this institution lists the office landline publicly.",
+    "source": "Official source: {{url}}",
+    "linkError": "Could not open the source. Try again or use the address shown.",
+    "reviewed": "Independently reviewed: {{date}}",
+    "nextReview": "Next review: {{date}}",
+    "expires": "Expires: {{date}}",
+    "empty": "No current reviewed office contacts on this page.",
+    "failed": "Could not confirm current contacts. Check your connection and reload.",
+    "unavailable": "Contacts are unavailable for this village.",
+    "limited": "Too many requests. Wait before reloading contacts.",
+    "page": "Contacts page {{page}}",
+    "refresh": "Reload office contacts",
+    "first": "First contacts page",
+    "next": "Next contacts",
+    "previous": "Previous contacts",
+    "categories": {
+      "school-office": "School office",
+      "panchayat-office": "Panchayat office",
+      "health-centre-office": "Health centre office",
+      "mandal-office": "Mandal office"
+    },
+    "stale": "This page is five minutes old. Reload to check whether these contacts are still published."
+  },
   "directory": {
     "description": "About this village",
     "descriptionEmpty": "No public description has been added yet.",

@@ -30,6 +30,7 @@ export type ApiResult<T> =
   { ok: true; status: number; data: T } | { ok: false; status: number; problem: ApiProblem };
 
 type Options = {
+  signal?: AbortSignal;
   boundHeaders?: Record<string, string>;
   body?: unknown;
   headers?: Record<string, string>;
@@ -74,6 +75,7 @@ async function send(method: string, path: string, options: Options): Promise<Res
     if (access) headers.Authorization = `Bearer ${access}`;
   }
   return timedFetch(apiUrl(path), {
+    signal: options.signal,
     method,
     headers,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),

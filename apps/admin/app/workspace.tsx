@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRef, useState, type FormEvent } from 'react';
 import type { components } from '@villora/api-client';
 import { sessionClient, staffPostOptions } from './session';
+import { Contacts } from './contacts';
 import { workspaceCopy } from './workspace-copy';
 
 type Props = {
@@ -38,7 +39,7 @@ export function Workspace(props: Props) {
   function lostScope(status: number) {
     choose('');
     setDenied(true);
-    if (status === 404) void villages.refetch();
+    if (status === 403 || status === 404) void villages.refetch();
     props.checkSession();
   }
   return (
@@ -74,11 +75,27 @@ export function Workspace(props: Props) {
           </select>
         )}
       </fieldset>
-      {village && <Description key={choice} {...props} villageId={choice} lostScope={lostScope} />}
+      {village && (
+        <>
+          <Description
+            key={`description:${choice}`}
+            {...props}
+            villageId={choice}
+            lostScope={lostScope}
+          />
+          <Contacts
+            key={`contacts:${choice}`}
+            {...props}
+            villageId={choice}
+            villageName={(props.lang === 'te' && village.nameLocal) || village.nameEn}
+            lostScope={lostScope}
+          />
+        </>
+      )}
     </section>
   );
 }
-type DetailProps = Props & { villageId: string; lostScope: (status: number) => void };
+export type DetailProps = Props & { villageId: string; lostScope: (status: number) => void };
 function Description(props: DetailProps) {
   const t = workspaceCopy[props.lang];
   const { villageId } = props;
