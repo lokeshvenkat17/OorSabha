@@ -63,6 +63,7 @@ var app = builder.Build();
 _ = app.Services.GetRequiredService<Villora.Modules.Geography.Reading.PublicationScope>();
 app.ValidateIdentityConfiguration();
 
+app.UseVilloraForwardedHeaders();
 app.UseVilloraHttpPipeline();
 app.UseVilloraCors();
 app.UseRateLimiter();
@@ -77,7 +78,7 @@ v1.MapHealthEndpoints();
 v1.MapGeographyEndpoints();
 v1.MapAuthEndpoints();
 v1.MapCommerceEndpoints();
-app.MapLocalWebApp();
+app.MapWebApp();
 
 await app.RunAsync();
 return 0;

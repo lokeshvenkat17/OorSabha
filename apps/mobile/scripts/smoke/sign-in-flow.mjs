@@ -1,6 +1,6 @@
 // End-to-end check of connected sign-in in headless Chrome against a local API that serves the web export.
 // Not part of CI (needs Chrome, PostgreSQL and a local persona).
-//   EXPO_PUBLIC_API_BASE_URL=http://localhost:5080 pnpm --filter @villora/mobile web:export
+//   pnpm --filter @villora/mobile web:export
 //   dotnet run --project services/api/src/Villora.Api                       (Development, persona in user-secrets)
 //   SIGNIN_PHONE=<synthetic number> SIGNIN_CODE=<synthetic code> node apps/mobile/scripts/smoke/sign-in-flow.mjs
 // The number and code are local synthetic values; pass them through the environment, never commit them.
@@ -38,11 +38,13 @@ const typeInto = async (label, text) => {
 
 try {
   await b.goto(`${BASE}/`);
-  await b.waitForText('Start the demo');
-  await b.clickText('Start the demo');
-  await b.waitForText('Choose a village');
-  await b.clickLabel('Select Chintalapadu');
-  await b.waitForText('Important notices');
+  await b.waitForText('Get started');
+  await b.clickText('Get started');
+  await b.waitForText('Narayanavanam');
+  await b.clickLabel('Narayanavanam, Tirupati district');
+  await b.waitForText('Villages in Narayanavanam');
+  await b.clickLabel('Select Narayanavanam (Ct)');
+  await b.waitForText('Quick actions');
 
   await b.goto(`${BASE}/sign-in`);
   await b.waitForText('Mobile number');
