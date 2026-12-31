@@ -134,3 +134,20 @@ jobs:
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  image:
+    name: Hosted preview image (build only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Builds the same Dockerfile Render uses. Nothing is pushed to a registry.
+      - name: Build the container image
+        run: docker build --pull -t villora-preview:ci .
+      - name: Image starts and refuses unsafe configuration
+        run: |
+          # Without the required secrets the API must stop at startup instead of serving.
+          if docker run --rm villora-preview:ci; then echo "Started without secrets"; exit 1; fi
+          docker image inspect villora-preview:ci --format 'user={{.Config.User}}' | grep -v 'user=$'

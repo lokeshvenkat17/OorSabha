@@ -1,0 +1,21 @@
+# Keep the build context small and free of local data. Raw LGD files (.local) must never enter an image.
+.git
+.local
+.config
+.kiro
+.github
+**/node_modules
+**/bin
+**/obj
+**/dist
+**/.expo
+**/TestResults
+apps/mobile/android
+apps/mobile/ios
+apps/admin/.next
+apps/admin/out
+docs
+infra
+**/.DS_Store
+**/*.env
+**/.env*

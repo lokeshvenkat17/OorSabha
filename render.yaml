@@ -1,0 +1,31 @@
+# Render Blueprint for the Villora hosted preview (ADR 0007, ADR 0010). Free plan only: never change `plan`
+# without an approved funded decision. Values marked `sync: false` are secrets you enter in the Render dashboard
+# when the Blueprint is created; they are never stored in this repository.
+services:
+  - type: web
+    name: villora-preview
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health/live
+    autoDeploy: false
+    envVars:
+      - key: Hosting__TrustForwardedHeaders
+        value: 'true'
+      - key: Identity__HostedPreview__Enabled
+        value: 'true'
+      # Neon connection string in Npgsql form (see docs/operations/hosted-preview.md).
+      - key: ConnectionStrings__Villora
+        sync: false
+      # Random 32+ bytes, base64. Changing it signs everyone out.
+      - key: Identity__TokenHashKey
+        sync: false
+      # Preview identities: one Phone/Code/Subject triple per number, index 0, 1, 2, ...
+      - key: Identity__HostedPreview__Numbers__0__Phone
+        sync: false
+      - key: Identity__HostedPreview__Numbers__0__Code
+        sync: false
+      - key: Identity__HostedPreview__Numbers__0__Subject
+        sync: false
