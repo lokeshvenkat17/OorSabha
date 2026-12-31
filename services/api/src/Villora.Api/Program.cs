@@ -51,6 +51,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<PageCursors>();
 builder.Services.AddGeographyPublication();
 builder.Services.AddVillageSelection();
+builder.Services.AddScoped<TextAccess>();
+builder.Services.AddScoped<TextParticipation>();
 builder.Services.AddVilloraIdentity();
 builder.Services.AddScoped<VillageStaffScope>();
 builder.Services.AddScoped<StaffAccess>();
@@ -92,6 +94,7 @@ v1.MapAuthEndpoints();
 v1.MapStaffEndpoints();
 v1.MapCommerceEndpoints();
 v1.MapVillageSelection();
+v1.MapTextParticipation();
 app.MapWebApp();
 
 await app.RunAsync();

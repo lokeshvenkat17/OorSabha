@@ -19,7 +19,7 @@ using Villora.Modules.Identity.Domain;
 using Villora.Tests.Fixtures;
 namespace Villora.IntegrationTests.Community;
 
-public sealed class VillageSelectionTests : IAsyncLifetime
+public sealed partial class VillageSelectionTests : IAsyncLifetime
 {
     private const string Path = "/api/v1/me/village";
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
