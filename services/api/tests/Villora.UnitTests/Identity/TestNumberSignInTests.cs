@@ -121,6 +121,10 @@ public class TestNumberSignInTests
         var duplicatePhone = Section(
             ("Numbers:0:Phone", "9000000001"), ("Numbers:0:Code", Code), ("Numbers:0:Subject", "a"),
             ("Numbers:1:Phone", "+91 90000 00001"), ("Numbers:1:Code", "52918374"), ("Numbers:1:Subject", "b"));
+        var duplicateCode = Section(
+            ("Numbers:0:Phone", "9000000001"), ("Numbers:0:Code", Code), ("Numbers:0:Subject", "a"),
+            ("Numbers:1:Phone", "9000000002"), ("Numbers:1:Code", Code), ("Numbers:1:Subject", "b"));
+        Assert.Throws<InvalidOperationException>(() => IdentitySetup.ReadPersonas(duplicateCode, "Numbers", hostedRules: true));
         var weak = Section(("Numbers:0:Phone", "9000000001"), ("Numbers:0:Code", "123456"), ("Numbers:0:Subject", "a"));
         var none = Section(("Enabled", "true"));
 

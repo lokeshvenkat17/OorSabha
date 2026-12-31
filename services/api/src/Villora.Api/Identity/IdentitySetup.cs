@@ -155,6 +155,11 @@ public static class IdentitySetup
             throw new InvalidOperationException($"{section.Path}:{key}: each phone number and subject must appear once.");
         }
 
+        if (hostedRules && personas.Select(p => p.Code).Distinct(StringComparer.Ordinal).Count() != personas.Count)
+        {
+            throw new InvalidOperationException($"{section.Path}:{key}: each hosted identity needs its own verification code.");
+        }
+
         if (hostedRules && personas.Count is 0 or > MaxHostedNumbers)
         {
             throw new InvalidOperationException($"{section.Path}:{key}: configure 1-{MaxHostedNumbers} preview numbers.");

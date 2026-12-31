@@ -98,7 +98,7 @@ export function SignInPanel({ title }: { title?: string }) {
             accessibilityLabel={t('signIn.codeLabel')}
             keyboardType="number-pad"
             autoComplete="one-time-code"
-            maxLength={8}
+            maxLength={12}
             style={styles.input}
           />
           <View style={styles.actions}>
