@@ -4,7 +4,7 @@
 - Derive the actor from validated authentication. Authorize every protected operation on the server using current account/suspension state, resource ownership, resource village, active relationship where required, scoped role, organization verification, and resource lifecycle.
 - A selected village, hidden UI, client-supplied owner ID, or mutable role claim never grants access.
 - Apply least privilege. Village roles cannot cross villages; organization roles cannot cross organization/verification scope; moderator does not imply publisher.
-- Privileged staff require a stronger approved authentication policy than resident SMS OTP and recent authentication for high-impact actions.
+- Privileged staff (Village Admin, Platform Admin) require a stronger approved authentication policy than resident phone OTP: an authenticator-app (TOTP) second factor, plus recent authentication for high-impact actions. Residents never need an authenticator app. Role revocation takes effect on the next request.
 - Never store OTP codes. Rate-limit OTP start/verify by lawful combinations of phone keyed hash, IP, user/device, and time; use generic anti-enumeration responses, cooldowns, attempt limits, spend alerts, and caps.
 - Never hardcode credentials or production secrets. Do not put secrets, private keys, server tokens, or unrestricted provider keys in mobile bundles, Next.js public variables, source, images, logs, or fixtures.
 - Use strict allow-list DTOs, semantic validation, parameterized data access, safe output/link handling, request-size limits, and stable non-sensitive errors.
@@ -19,7 +19,7 @@
 
 ## Zero-cost preview security
 
-- Firebase configured test numbers and static test codes are preview credentials. Keep them out of source, mobile bundles, screenshots, logs, and shared documents; store them in provider configuration and distribute privately to named testers.
+- Preview test numbers and their codes (ADR 0010, self-hosted) are preview credentials. Hosted codes are 8–12 non-trivial digits, one per number, behind a database enrollment and daily caps; never a universal code or bypass. Keep them out of source, mobile bundles, screenshots, logs, and shared documents; store them in provider configuration and distribute privately to named testers.
 - Preview authentication must say it does not verify a real phone number.
 - Do not attach payment methods or enable metered overage on preview providers.
 - Render/Neon preview data may be processed in Singapore. Use synthetic or minimal named-tester data until cross-border processing, provider terms, retention, and subprocessors are reviewed.

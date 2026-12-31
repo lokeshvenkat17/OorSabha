@@ -1,5 +1,7 @@
 # Mobile OTP authentication options
 
+> **Status note (16 Dec 2026):** parts of this Phase 0 document are superseded. The fictional demo villages are gone (the app uses LGD data for Narayanavanam and Nagari), sign-in is the self-hosted preview provider ([ADR 0010](adr/0010-hosted-preview-test-numbers.md)) with opaque sessions ([ADR 0008](adr/0008-opaque-server-side-sessions.md)), resident access is open without membership approval, Daily Needs is approved ([ADR 0009](adr/0009-commerce-module.md)), and every resident feature must work on web and Android ([cross-platform rules](../../.kiro/steering/cross-platform.md)). Current decisions: [governance requirements](../../.kiro/specs/andhra-geography-village-governance/requirements.md#owner-decisions-of-16-december-2026-authoritative-where-they-differ-below).
+
 **Status:** Production decision deferred; zero-cost preview decision accepted  
 **Pricing checked:** 31 October 2026; taxes, DLT/registration, retries, carrier fees, support plans, and currency conversion are excluded.
 

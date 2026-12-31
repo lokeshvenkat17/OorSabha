@@ -1,5 +1,7 @@
 # Task 2 plan: sign-in with a local fake provider
 
+> **16 Dec 2026:** Firebase is no longer planned. The hosted preview uses the self-hosted test-number provider ([ADR 0010](../../../docs/phase-0/adr/0010-hosted-preview-test-numbers.md)); the Android SecureStore client is built (on-device evidence pending).
+
 Status: **Approved 2026-12-15; local slice built.** Done: 2.0–2.5, 2.6 (enroll and disable), 2.7 for the browser, 2.8 docs. Not yet: the Android SecureStore path in the app (the API's native transport is built and tested), `identity revoke-sessions` (disable already revokes), and Firebase. See [local sign-in guide](../../../docs/operations/local-sign-in.md).
 
 ## Scope

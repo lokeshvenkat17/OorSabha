@@ -21,10 +21,11 @@
 ## Accepted zero-cost preview profile
 
 - ADR 0007 is Accepted. The deployed preview must remain at ₹0/$0.
-- Use one Render Free .NET service serving static-exported Next.js admin assets, one Neon Free PostgreSQL project with S3-style Object Storage beta when available, Firebase configured test phone numbers, and Expo Free.
+- Use one Render Free .NET service (Docker, Singapore) serving the API, the exported resident web app at `/` and, later, the static Next.js admin assets on the same origin, one Neon Free PostgreSQL project with S3-style Object Storage beta when available, the self-hosted preview test-number provider (ADR 0010; Firebase is not used), and Expo Free.
 - Do not attach payment methods, enable overages, purchase a domain, send real SMS, or publish through app stores without explicit approval.
 - Configure application soft limits below provider quotas and stop/suspend affected capabilities rather than incur cost.
 - The free API can sleep. Process outbox/media jobs opportunistically while awake; do not claim dependable schedules.
 - Scheduled event reminders, Critical alerts, real verification badges, public self-registration, production SLO/RPO/RTO, and iOS device distribution are deferred.
 - Android preview builds are distributed directly to named adult testers.
 - If Neon Object Storage beta is unavailable or ceases to be hard-free, use a text-only preview rather than an unapproved metered replacement.
+- Real-time features (village chat) use ASP.NET Core SignalR inside the existing API with messages in PostgreSQL; no second backend or external realtime service.

@@ -4,6 +4,24 @@ Status: proposed for product-owner review. Scope: the first server-backed reside
 
 Read in order: [design and workflows](design.md), [geography evidence and import](geography-import.md), [session ADR proposal](adr-session-model.md), [API contracts](api-contracts.md), [ordered tasks and verification](tasks.md). Parent: [foundation requirements](../villora-foundation/requirements.md). The [resident demo](../resident-web-demo/design.md) remains a separate selectable experience.
 
+## Owner decisions of 16 December 2026 (authoritative where they differ below)
+
+| Topic | Decision | Replaces |
+|---|---|---|
+| Sign-in | Self-hosted preview test numbers behind the provider boundary ([ADR 0010](../../../docs/phase-0/adr/0010-hosted-preview-test-numbers.md)); no paid SMS or billing | Firebase test numbers (ADR 0007 line) |
+| Resident access | **Open.** Sign in, choose a published village, enter immediately. Selection is stored server-side and creates an automatic `resident` relationship. No approval queue, invitation or wait | Request-to-join by default (R4, decision 2) |
+| Identity vs access | Four separate facts: authenticated identity; selected village; automatic resident access; explicitly assigned admin roles. Selection never grants admin rights | — |
+| Roles | Resident, Village Admin, Platform Admin. No Moderator role yet | Moderator bundle (R8) |
+| Village Admin assignment | Per village; **active until revoked or replaced** by a Platform Admin; records user, village, assigned by, date, reason, status, revocation history and audit. No mandatory expiry. Revocation applies on the next request | `valid_until` expiry proposal |
+| Staff sign-in | Village and Platform Admins add an authenticator-app (TOTP) code; residents never do | Unspecified staff factor (R3/8) |
+| Posts | Residents publish directly; validation, rate limits, reports and admin removal with audit | Approved-contributor restriction |
+| Events and announcements | Resident submissions stay private until a Village Admin approves, then publishes; nobody approves their own; states draft, submitted, approved, rejected, published, cancelled/archived | Event-only review (R9) |
+| Create | One entry with three options: Post (published directly), Announcement and Event (reviewed) | — |
+| Village information | LGD identity, codes, hierarchy and provenance read-only; Village Admins edit Villora community information for their villages only | — |
+| Chat | Village group chat over SignalR in the existing API, inside the Community tab; spec to be written and approved before implementation | Phase 1 exclusion |
+| Daily Needs | Unchanged (ADR 0009); Android parity still to verify | — |
+| Parity | [cross-platform steering](../../../.kiro/steering/cross-platform.md) applies to every resident feature | — |
+
 ## Requirements and observable acceptance
 
 | ID | User need | Acceptance criteria |

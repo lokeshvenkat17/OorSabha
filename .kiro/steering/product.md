@@ -8,7 +8,11 @@
 - **Daily Needs (approved 2026-12-15, spec `.kiro/specs/daily-needs-orders`):** registered sellers list products; signed-in customers place order requests; registered delivery agents deliver, collect cash or UPI in person and record the payment; Villora earns a per-seller commission. Pilot scope: Narayanavanam and Nagari mandals only. No in-app payment gateway, no stored card/UPI credentials, no online pharmacy, no live tracking.
 - Phase 1 still excludes: in-app payments, ads, sponsored placement, subscriptions, premium membership, jobs/services listings, rentals, property, group buying, matchmaking, polls, lost and found, voice search and live tracking. Chat, voice and video calls are planned for a later phase and need their own spec (moderation, reporting, privacy and relay cost first).
 - Do not add future-phase tables, endpoints, navigation destinations, teaser tiles, or abstractions without an approved spec.
-- The MVP navigation is Home, Community, Create, Notifications, and More. Daily Needs is reached from Home and More; seller and delivery-agent portals have their own sign-in entry under More.
+- The MVP navigation is Home, Community, Create, Notifications, and More. Daily Needs is reached from Home and More; seller and delivery-agent portals have their own sign-in entry under More. Village chat lives inside Community (Feed | Chat) with an unread badge; it does not add a sixth tab.
+- **Resident access is open (owner decision 2026-12-16).** A signed-in resident chooses a published village and enters it immediately: no approval queue, invitation or waiting period. Choosing a village records the selection and an automatic resident relationship; it never grants administrative permissions. Supersedes the earlier request-to-join default.
+- **Roles (2026-12-16):** Resident, Village Admin (explicitly assigned per village, active until revoked or replaced by a Platform Admin; no mandatory expiry) and Platform Admin. No separate Moderator role for now. A Village Admin is a Villora role, not a Gram Panchayat official.
+- **Content (2026-12-16):** residents publish ordinary posts directly, subject to validation, rate limits, reports and admin removal. Events and announcements submitted by residents stay private until a Village Admin approves them and then publishes them (approval and publication stay separate; nobody approves their own submission). Create offers Post, Announcement and Event, and says which are reviewed.
+- **Village information:** LGD names, codes, hierarchy and provenance are read-only. Village Admins edit only Villora's community information (description, facilities, organizations, reviewed public contacts) for their villages.
 - Every feature ships on web and Android together; do not defer the Android side.
 - Telugu and English are launch UI languages. Keep language/state/region behavior extensible and do not hardcode Telugu-specific business rules.
 - Verification badges require an operational verification record with evidence, reviewer, scope, validity, and revocation. Never implement a decorative boolean badge.
@@ -21,9 +25,9 @@
 ## Current preview limits
 
 - The authorized deployment is a closed ₹0 preview for 1–3 manually curated villages and named adult testers.
-- Use approved contributors for posts and assigned organizers for events.
+- Sign-in is limited to configured preview identities (ADR 0010) until real SMS is funded; the product policy itself is open registration.
 - Fictional demo villages were removed on 2026-12-15; the app shows only the published real mandals. Keep a Preview label while sign-in uses test numbers. Do not show a real Verified badge.
 - Exclude Critical alerts and dependable scheduled reminders while free compute can sleep.
-- Authentication uses configured test phone numbers and does not verify a real phone. Label it clearly.
+- Authentication uses the self-hosted preview test-number provider (ADR 0010) and does not verify a real phone. Label it clearly.
 - Direct-distribute Android builds. Do not present the preview as a public app-store launch, production service, or emergency channel.
 - When a free quota is reached, stop the affected capability rather than spend money.

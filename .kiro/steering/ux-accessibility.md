@@ -8,7 +8,7 @@ fileMatchPattern: 'apps/**/*.{ts,tsx}'
 - Preserve the reference identity as configurable defaults: primary `#176B45`, deep green `#123A2B`, accent `#EB892F`, information `#2878AB`, background `#F7FBF4`, surface `#FFFFFF`, border `#D9E4DD`.
 - Community information takes visual priority. Do not put a large marketing illustration or future commerce grid before urgent notices and upcoming events on the daily home screen.
 - Show selected village clearly on village-scoped primary screens and before consequential create/publish actions.
-- Mobile primary navigation is Home, Community, Create, Notifications, More for MVP. Hide unauthorized create choices rather than showing dead actions, while relying on API authorization.
+- Mobile primary navigation is Home, Community, Create, Notifications, More for MVP. Create offers Post, Announcement and Event and states which are reviewed before publication. Hide unauthorized choices rather than showing dead actions, while relying on API authorization.
 - Use familiar local terms and short plain-language Telugu/English. Do not mix scripts without purpose or imply an automatic translation.
 - Body text should generally be at least 16 px-equivalent. Support dynamic type and long translated labels without clipping or hiding actions.
 - Interactive targets are at least 44×44 points, have accessible names/roles/states, visible focus where applicable, and do not rely on icon/color alone.

@@ -1,5 +1,7 @@
 # Andhra geography and village governance: proposed API contracts
 
+> **16 Dec 2026:** resident access is open. `POST /me/villages` will create an `active` resident relationship immediately (no `pending`, `awaiting_review` or membership decision endpoints for residents). Village Admin assignments have no mandatory end date. Sign-in uses the preview provider of [ADR 0010](../../../docs/phase-0/adr/0010-hosted-preview-test-numbers.md) instead of Firebase.
+
 Status: proposed for review, not a deployed API or implementation approval. The current workspace [OpenAPI](../../../contracts/openapi/villora-v1.json) describes the two health reads and the seven geography reads implemented in task 1c. This slice extends the [Phase 0 outline](../../../docs/phase-0/api-contract.md); its event review commands and opaque session model are proposals, not changes to accepted decisions. See [session decision and acceptance gate](adr-session-model.md), [geography provenance and activation](geography-import.md), and [preview decisions](../../../docs/phase-0/decisions-required.md). No public registration, real SMS, verified badge, Critical alert, scheduled reminder or paid fallback.
 
 ## Reading the contract

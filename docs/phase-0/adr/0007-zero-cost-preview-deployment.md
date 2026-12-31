@@ -4,6 +4,7 @@
 - **Date:** 2026-10-31
 - **Approved by:** Product owner
 - **Decision owner:** Product owner
+- **Amended by:** [ADR 0010](0010-hosted-preview-test-numbers.md): the preview uses Villora's own test-number provider instead of Firebase test numbers. Everything else here is unchanged.
 
 ## Context
 

@@ -5,6 +5,7 @@
 - **Approved by:** Product owner
 - **Depends on:** Future real-SMS budget and India carrier/compliance proof
 - **Amended by:** [ADR 0008](0008-opaque-server-side-sessions.md), which replaces the signed access token with an opaque server-side key. The rest of this ADR is unchanged.
+- **Preview provider:** [ADR 0010](0010-hosted-preview-test-numbers.md) runs Villora's own test-number provider behind this boundary until real SMS is funded.
 
 ## Preview profile
 
