@@ -48,7 +48,7 @@ dotnet run --no-build --no-launch-profile --project "$api" -- staff recover name
 dotnet run --no-build --no-launch-profile --project "$api" -- staff revoke named-admin named-operator TICKET-789
 ```
 
-Recovery works on a pending or confirmed assignment, not a revoked one. On commit it replaces both factors, clears the prior session, and requires fresh enrollment confirmation. It can use a replacement key for this singleton if the old key is lost; coordinate the API key mount before confirmation. Revocation invalidates access on the next request and erases the stored credentials. This slice deliberately has no successor-assignment command. Audit events use the existing insert-only application recorder in the same transaction, with platform role scope, named target, actor, reason and correlation ID. Protect the audit schema from runtime UPDATE/DELETE and apply the project's retention policy at deployment.
+Recovery works on a pending or confirmed assignment, not a revoked one. On commit it replaces both factors, clears the prior session, and requires fresh enrollment confirmation. It can use a replacement key for this singleton if the old key is lost; coordinate the API key mount before confirmation. Revocation invalidates access on the next request and erases the stored credentials. A replacement holder requires the separately authorized [operator succession workflow](../../docs/operations/platform-succession.md). Audit events use the existing insert-only application recorder in the same transaction, with platform role scope, named target, actor, reason and correlation ID. Protect the audit schema from runtime UPDATE/DELETE and apply the project's retention policy at deployment.
 
 ## HTTP contract
 

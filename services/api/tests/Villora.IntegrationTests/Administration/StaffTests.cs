@@ -22,7 +22,7 @@ public sealed partial class StaffTests : IAsyncLifetime
 {
     private const string Origin = "https://staff.example.invalid";
     private const string Admin = "/api/v1/admin";
-    private readonly string _dir = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".oorsabha-test-" + Guid.NewGuid().ToString("N"));
     private readonly Clock _clock = new();
     private TestPostgres? _pg;
     private WebApplicationFactory<Program> _app = null!;

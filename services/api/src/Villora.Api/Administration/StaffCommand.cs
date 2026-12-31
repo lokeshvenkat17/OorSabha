@@ -10,7 +10,7 @@ using Villora.Modules.Identity.Application;
 
 namespace Villora.Api.Administration;
 
-internal static class StaffCommand
+internal static partial class StaffCommand
 {
     internal static async Task<int> RunAsync(string[] args)
     {
@@ -26,8 +26,8 @@ internal static class StaffCommand
                 villageUser = id;
                 args = args[2..];
             }
-            if (args.Length is not (4 or 5) || args[0] is not ("bootstrap" or "confirm" or "recover" or "revoke")
-                || (args[0] == "revoke") != (args.Length == 4) || !args[1..4].All(IsIdentifier))
+            var succession = args.FirstOrDefault() is "succession-request" or "succeed";
+            if (succession ? villageUser.HasValue || !ValidSuccessionArgs(args) : !ValidEnrollmentArgs(args))
             {
                 return 2;
             }
@@ -42,6 +42,10 @@ internal static class StaffCommand
             builder.Services.AddScoped<StaffAccess>();
             using var host = builder.Build();
             using var scope = host.Services.CreateScope();
+            if (succession)
+            {
+                return await SuccessionAsync(scope.ServiceProvider, args, LoadSuccessionPins(), CancellationToken.None) ? 0 : 1;
+            }
             return await ExecuteAsync(scope.ServiceProvider, args, CancellationToken.None, villageUser) ? 0 : 1;
         }
         catch (Exception)
@@ -51,6 +55,10 @@ internal static class StaffCommand
             return 1;
         }
     }
+
+    private static bool ValidEnrollmentArgs(string[] args) => args.Length is 4 or 5
+        && args[0] is "bootstrap" or "confirm" or "recover" or "revoke"
+        && (args[0] == "revoke") == (args.Length == 4) && args[1..4].All(IsIdentifier);
 
     internal static bool IsIdentifier(string? s) => s is { Length: > 0 and <= 64 } && char.IsAsciiLetterOrDigit(s[0])
         && s.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.');
@@ -94,27 +102,7 @@ internal static class StaffCommand
             {
                 db.Add(row);
             }
-            using var key = StaffSecrets.OpenKey(config);
-            var seed = KeyGeneration.GenerateRandomKey(20);
-            try
-            {
-                var password = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
-                row.WrappedSeed = key.Encrypt(seed, RSAEncryptionPadding.OaepSHA256);
-                row.PasswordHash = StaffAccess.Passwords.HashPassword(row, password);
-                StaffSecrets.WriteNew(args[4], password + "\n" + Base32Encoding.ToString(seed) + "\n");
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(seed);
-            }
-            row.Confirmed = false;
-            row.ConfirmBy = now.AddMinutes(15);
-            row.LastStep = -1;
-            row.AuthenticatedAt = null;
-            row.SessionDigest = null;
-            row.SessionEnd = null;
-            row.Attempts = 0;
-            row.WindowEnd = now;
+            IssuePending(row, now, config, args[4]);
         }
         else if (action == "confirm")
         {
@@ -133,7 +121,7 @@ internal static class StaffCommand
                 row.Attempts = 0;
             }
         }
-        else
+        else if (action == "revoke")
         {
             row!.Revoked = true;
             row.Confirmed = false;
@@ -143,9 +131,38 @@ internal static class StaffCommand
             row.SessionDigest = null;
             row.SessionEnd = null;
         }
+        else
+        {
+            return false;
+        }
         access.Record(success ? action : "confirm-refused", "operator", args[2], row, args[3], Guid.NewGuid().ToString("N"));
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return success;
+    }
+
+    private static void IssuePending(StaffCredential row, DateTimeOffset now, IConfiguration config, string output)
+    {
+        using var key = StaffSecrets.OpenKey(config);
+        var seed = KeyGeneration.GenerateRandomKey(20);
+        try
+        {
+            var password = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+            row.WrappedSeed = key.Encrypt(seed, RSAEncryptionPadding.OaepSHA256);
+            row.PasswordHash = StaffAccess.Passwords.HashPassword(row, password);
+            StaffSecrets.WriteNew(output, password + "\n" + Base32Encoding.ToString(seed) + "\n");
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(seed);
+        }
+        row.Confirmed = false;
+        row.ConfirmBy = now.AddMinutes(15);
+        row.LastStep = -1;
+        row.AuthenticatedAt = null;
+        row.SessionDigest = null;
+        row.SessionEnd = null;
+        row.Attempts = 0;
+        row.WindowEnd = now;
     }
 }
