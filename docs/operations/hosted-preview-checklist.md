@@ -10,13 +10,13 @@
 | Pending | 04 · B — Prepare Mac | 03 | Developer | Clean checkout, SDK 10, git, gh account, keytool 17, secret-safe terminal/vault and six LGD inputs. Locked restore/build succeeds. |
 | Pending | 05 · C — Create Neon | 04 | Product Owner | `oorsabha-preview`, Free, Singapore + PG19 confirmed together; verify branch/db/version; privately prepare separate release and runtime access. |
 | Pending | 06 · D — Validate | 05 | Developer | Empty-target confirmation or encrypted backup/recovery gate; validation passes; save reviewed fingerprint. |
-| Pending | 07 · D — Migrate | 06 | Developer | Correct target and SHA; controlled migration exits 0. |
+| Pending | 07 · D — Migrate | 06 | Developer | Correct target and SHA; controlled migration exits 0 including `AddResidentVillageSelection`. |
 | Pending | 08 · D — Dry-run | 07 | Developer | Review rolled-back counts and current head; no blocking issue. |
 | Pending | 09 · D — Promote | 08 | Product Owner | Reviewed fingerprint/base match; revision recorded. Only 5400 and 5406 configured for publication. |
 | Pending | 10 · E — Prepare credentials | 09 | Product Owner | Unique synthetic triples and stable hash key held privately; no credential in source, notes or output. |
 | Pending | 11 · E — Enroll | 10 | Product Owner | Matching `preview` subjects; resident has no staff grant. If testing commerce, partner links and commission confirmed. DB environment cleared. |
 | Pending | 12 · F — Inspect Blueprint | 11 | Product Owner | One Free Docker service `oorsabha-preview`, Singapore, manual deploy, correct health path and SHA; least-privilege repo access. |
-| Pending | 13 · F — Configure/deploy | 12 | Product Owner | Runtime connection, hash key and all triples entered as secrets; LocalFake off; record deploy ID, SHA and actual HTTPS origin. |
+| Pending | 13 · F — Configure/deploy | 12 | Product Owner | Runtime connection, hash key and all triples entered as secrets; LocalFake off; owner-confirmed 1–3 active LGD village codes (separate from mandal publication); record deploy ID, SHA and actual HTTPS origin. |
 | Pending | 14 · G — Check hosted service | 13 | Developer | Live/ready 200 and expected bodies; AP picker contains only pilot mandals. `/` loads on desktop and mobile web. |
 | Pending | 15 · G — Check sign-in | 14 | Product Owner | Preview disclosure, correct identity, reload, sign-out, unconfigured number and protected-role refusals checked on both browsers. |
 | Pending | 16 · H — Sign | 15 | Product Owner | Existing key verified or first key generated; encrypted backup, expected public cert SHA-256 and four Actions secrets in place. |

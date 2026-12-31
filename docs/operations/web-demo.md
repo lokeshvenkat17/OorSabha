@@ -67,3 +67,7 @@ The same screens run on Android. See [android-apk.md](android-apk.md#connected-p
 | Push notifications, chat, calls, video | Not built (chat, calls and video are a later phase) |
 
 Telugu text has not been reviewed by a fluent speaker.
+
+### Account village (local development)
+
+Apply the approved additive migration using the local connection and the existing `migrate` CLI before starting the updated API. Development enables Narayanavanam (Ct) and Nagari for resident access; production enables none by default. Sign in from Welcome, select a community, then switch from the header. On another device the account restores its last eligible selection. A guest order alone does not set that preference. [Browser and PostgreSQL verification](village-access-verification.md).

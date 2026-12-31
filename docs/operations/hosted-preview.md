@@ -75,6 +75,12 @@ operator_cli geo-import promote "${INPUTS[@]}" --expect-base none --expect-finge
 
 Record revision, base and fingerprint. For later imports use the **actual reviewed current head**, not `none`. If stale, repeat the dry run and review; never force. Identical promotion can report `already_current`. This imports AP reference data; it grants no memberships or privileges. Keep `Geography:Publication:All=false` and mandals `5400`/`5406` only. If live readback later shows more than these, do not invite testers.
 
+### Resident access release check
+
+Apply `20261231181821_AddResidentVillageSelection` through the same controlled `operator_cli migrate` step. It adds `community.residents` and `community.village_preferences`; no earlier migration is replaced. Before upgrading an existing database, verify the target and keep a tested private backup. On rollback revert the app to the previous compatible release; leave the additive tables intact.
+
+Publication and resident access are separate. Production starts with **no enabled communities**. Once the owner chooses 1–3 pilot revenue villages, set `Community__ActiveVillageCodes__0` (and contiguous indices 1, 2 only if needed) to their exact LGD **village** codes in Render Environment. The service checks these against current published geography; never set `Geography__Publication__All=true`. The Development-only examples `596289` and `930510` are not a hosted activation decision. Verify `GET /api/v1/me/village` is private; after authenticated selection, switch devices and check the restored village. An unactivated village remains browsable but cannot establish resident access. Selection does not grant staff privileges.
+
 ## E. Prepare tester identities and optional Daily Needs partners
 
 For each named tester, store one unique synthetic Indian-format number, one unique opaque subject (≤64 characters) and one unique 8–12 digit code in the owner’s vault. Use a password-manager numeric generator; reject repeats, simple sequences and reused codes. Never use an example phone, real SMS or a universal code. Generate the session hash key once: on a private Mac `openssl rand -base64 32 | tr -d '\n' | pbcopy`, paste into the vault, then `pbcopy </dev/null`. Do not show generated values in terminal output. For a generated numeric code (repeat for each, verify policy in vault):
