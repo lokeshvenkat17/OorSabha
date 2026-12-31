@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import type { components } from '@villora/api-client';
 import { sessionClient, staffPostOptions } from './session';
 import { AuditPanel } from './audit';
+import { ReportQueue } from './report-queue';
 import { Contacts } from './contacts';
 import { workspaceCopy } from './workspace-copy';
 
@@ -78,6 +79,13 @@ export function Workspace(props: Props) {
       </fieldset>
       {village && (
         <>
+          <ReportQueue
+            key={`reports:${choice}`}
+            {...props}
+            villageId={choice}
+            villageName={(props.lang === 'te' && village.nameLocal) || village.nameEn}
+            lostScope={lostScope}
+          />
           <Description
             key={`description:${choice}`}
             {...props}
