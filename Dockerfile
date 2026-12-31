@@ -1,4 +1,4 @@
-# Villora hosted preview image (ADR 0007, ADR 0010): one container serving the API at /api/v1 and the exported
+# OorSabha hosted preview image (ADR 0007, ADR 0010): one container serving the API at /api/v1 and the exported
 # resident web app at /, so browser session cookies stay on one origin. Built by Render from this repository.
 # Secrets (database, session hashing key, preview numbers) are never baked in; Render injects them at runtime.
 

@@ -1,6 +1,6 @@
-# Running Villora locally (web and Android)
+# Running OorSabha locally (web and Android)
 
-`pnpm demo` runs the real resident app (`apps/mobile`, Expo + React Native Web) against the Villora API and your local PostgreSQL 19. It has no fictional villages and no Demo label:
+`pnpm demo` runs the real resident app (`apps/mobile`, Expo + React Native Web) against the OorSabha API and your local PostgreSQL 19. It has no fictional villages and no Demo label:
 - villages come from the LGD reference for the **Narayanavanam** and **Nagari** mandals;
 - sign-in uses the local fake provider ([local sign-in](local-sign-in.md));
 - Daily Needs orders are real rows in your database.

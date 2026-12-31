@@ -47,6 +47,6 @@ Ten browser checks: preview notice, invalid number, wrong code, sign-in, cookies
 
 ## Not built yet
 
-- Android: the API's native transport (bearer keys) is built and tested, but the app does not yet store keys in Expo SecureStore, so sign-in is browser-only.
-- Firebase test phone numbers for the hosted preview.
+- Android SecureStore support is implemented; physical-device sign-in evidence is still pending.
+- Live HTTPS preview deployment (self-hosted provider; no Firebase or paid SMS).
 - Villages, memberships and roles for the signed-in account (tasks 4–5).

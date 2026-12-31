@@ -1,9 +1,9 @@
-# Render Blueprint for the Villora hosted preview (ADR 0007, ADR 0010). Free plan only: never change `plan`
+# Render Blueprint for the OorSabha hosted preview (ADR 0007, ADR 0010). Free plan only: never change `plan`
 # without an approved funded decision. Values marked `sync: false` are secrets you enter in the Render dashboard
 # when the Blueprint is created; they are never stored in this repository.
 services:
   - type: web
-    name: villora-preview
+    name: oorsabha-preview
     runtime: docker
     plan: free
     region: singapore

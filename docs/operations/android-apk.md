@@ -8,42 +8,42 @@ For the hosted preview, use `api_base_url=https://<service>.onrender.com` (see [
 
 1. **Run the API where the phone can reach it.** On your computer, on the same Wi-Fi as the phone: `pnpm demo -- --lan`. Find the computer's address with `ipconfig getifaddr en0` (for example `192.168.1.6`). Do this only on a trusted home network.
 2. **Build the APK in GitHub Actions** (free for this public repository): Actions → *Android preview APK (manual)* → *Run workflow*, with `api_base_url` = `http://<computer-ip>:5080`. Or from a terminal: `gh workflow run android-apk.yml -f api_base_url=http://192.168.1.6:5080`.
-3. **Install it.** Download the `villora-preview-apk` artifact (kept 3 days), copy the `.apk` to the phone and open it. Android asks you to allow installs from that source.
+3. **Install it.** Download the `oorsabha-preview-apk` artifact (kept 3 days), copy the `.apk` to the phone and open it. Android asks you to allow installs from that source.
 4. If the computer's address changes, build again with the new address. An `http://` address allows cleartext traffic in that build only; an `https://` API never does.
 
-The APK is signed with a debug key, for direct installation by you only. It is not an app-store build.
+The earlier LAN preview was debug-signed; hosted builds require private signing. It is not an app-store build.
 
 
 **Status (2026-12-15): the connected preview APK builds in GitHub Actions** (run 49488521480, 96 MB, debug-signed). Its bundle contains the configured API address, the SecureStore session code and the Daily Needs screens, and no fictional villages. **Installing and using it on a phone has not been verified yet.**
 
 ## Release signing
 
-Every APK must be signed with the **same private key**, or Android refuses to install it over the previous one. Villora's key lives only on your Mac (and a backup) and in GitHub Actions secrets; it is never committed. The app config plugin `apps/mobile/plugins/withReleaseSigning.js` makes Gradle read it from environment variables, and the workflow fails if the secrets are missing (unless you tick `allow_debug_signing` for a throwaway build).
+Every APK must be signed with the **same private key**, or Android refuses to install it over the previous one. OorSabha's key lives only on your Mac (and a backup) and in GitHub Actions secrets; it is never committed. The app config plugin `apps/mobile/plugins/withReleaseSigning.js` makes Gradle read it from environment variables, and the workflow fails if the secrets are missing (unless you tick `allow_debug_signing` for a throwaway build).
 
 One-time setup on your Mac. `keytool` comes with a JDK: either Android Studio's bundled one (`"/Applications/Android Studio.app/Contents/jbr/bin/keytool"`) or `brew install --cask temurin@17`.
 
 ```sh
-mkdir -p ~/villora-keys && cd ~/villora-keys
-keytool -genkeypair -v -keystore villora-release.jks -alias villora -keyalg RSA -keysize 4096 -validity 10000 \
-  -dname "CN=Villora preview, O=Villora, C=IN"          # you are asked for a keystore and key password
-base64 -i villora-release.jks -o villora-release.jks.b64
-gh secret set ANDROID_RELEASE_KEYSTORE_BASE64 -R lokeshvenkat17/Villora < villora-release.jks.b64
+mkdir -p ~/oorsabha-keys && cd ~/oorsabha-keys
+keytool -genkeypair -v -keystore oorsabha-release.jks -alias oorsabha -keyalg RSA -keysize 4096 -validity 10000 \
+  -dname "CN=OorSabha preview, O=OorSabha, C=IN"          # you are asked for a keystore and key password
+base64 -i oorsabha-release.jks -o oorsabha-release.jks.b64
+gh secret set ANDROID_RELEASE_KEYSTORE_BASE64 -R lokeshvenkat17/Villora < oorsabha-release.jks.b64
 gh secret set ANDROID_RELEASE_STORE_PASSWORD -R lokeshvenkat17/Villora   # prompts; type the keystore password
 gh secret set ANDROID_RELEASE_KEY_PASSWORD   -R lokeshvenkat17/Villora   # prompts; type the key password
-gh secret set ANDROID_RELEASE_KEY_ALIAS      -R lokeshvenkat17/Villora --body villora
-rm villora-release.jks.b64
+gh secret set ANDROID_RELEASE_KEY_ALIAS      -R lokeshvenkat17/Villora --body oorsabha
+rm oorsabha-release.jks.b64
 ```
 
-Back up `villora-release.jks` and both passwords somewhere safe outside the repository (for example a password manager). If the key is lost, every phone must uninstall Villora before installing a build signed with a new key.
+Back up `oorsabha-release.jks` and both passwords somewhere safe outside the repository (for example a password manager). If the key is lost, every phone must uninstall the previous app before installing a build signed with a new key.
 
 Each workflow run sets `versionCode` to the run number, so a newer APK always installs as an update, and prints the signing certificate's SHA-256: it must be the same in every build.
 
 ## Install on your phone
 
-1. Actions → *Android preview APK (manual)* → the successful run → download `villora-preview-apk` (kept 3 days) and unzip it.
+1. Actions → *Android preview APK (manual)* → the successful run → download `oorsabha-preview-apk` (kept 3 days) and unzip it.
 2. Copy `app-release.apk` to the phone (USB, Google Drive or email to yourself) and open it. Allow "Install unknown apps" for the app you opened it with when Android asks.
 3. **First release-signed install only:** if an older Villora APK (debug-signed) is installed, uninstall it first.
-4. Open Villora, choose a mandal and village, then *More → Sign in* with your preview number and code.
+4. Open OorSabha, choose a mandal and village, then *More → Sign in* with your preview number and code.
 5. Record the evidence separately, as the [cross-platform rules](../../.kiro/steering/cross-platform.md) require: built (run ID, versionCode, certificate SHA-256), installed (phone model, Android version), and tested on the device (which flows, against which URL).
 
 ## What has and has not been verified
@@ -108,12 +108,9 @@ Output: `apps/mobile/android/app/build/outputs/apk/release/app-release.apk`
 `apk:prebuild` regenerates the native project from `app.config.ts` every time (`--clean`). Never hand-edit
 `apps/mobile/android`; change `app.config.ts` instead.
 
-### Signing, in plain terms
+### Signing for updates
 
-Expo's generated project signs the `release` build type with the **debug keystore**. That is installable by
-sideloading and fine for the closed preview. It is **not** acceptable for Google Play, and the debug key is
-publicly known, so only give the APK to named testers over a private channel. Never commit a keystore
-(`.gitignore` blocks `*.keystore` and `*.jks`). A real release key is a separate decision for a funded launch.
+Use the private key and incrementing versionCode described in [Release signing](#release-signing); do not distribute a debug-signed test build as a hosted release.
 
 ## Install on a physical Android phone
 
@@ -130,7 +127,7 @@ You need the `.apk` file on the phone. Pick one:
    ```
 
 **B. Send the file (testers).** Share the APK over a private channel (for example a private cloud-drive link
-or a messaging app to a named tester). On the phone, open the file. Android asks you to allow *install unknown
+or USB to a named tester). On the phone, open the file. Android asks you to allow *install unknown
 apps* for the app you opened it from; allow it for that one app. Google Play Protect may warn about an app it
 does not recognize; choose *Install anyway* for this build only if you trust the person who sent it.
 Afterwards, turn *install unknown apps* back off.
@@ -162,18 +159,18 @@ a development client, which is **not** what testers should install.
 ## Path C (no local Android SDK): GitHub Actions
 
 Run the **Android preview APK (manual)** workflow from the Actions tab after the repository is pushed. It
-uploads the APK as an artifact kept for 3 days and consumes included CI minutes. Unverified.
+uploads the APK as an artifact kept for 3 days and uses the standard public runner. The private-key hosted build still needs owner setup.
 
 ## Verify
 
 The APK counts as verified only when **all** of these hold:
 
 1. `adb install` prints `Success`.
-2. The app launches with **no** Metro server running, shows the Welcome screen with the Villora logo and the
-   Demo label, and does not show a development launcher.
-3. You can pick a village, see the Home screen, switch to Telugu, and RSVP to an event.
+2. The app launches with **no** Metro server running, shows the Welcome screen with the OorSabha text branding and the
+   Preview label, and does not show a development launcher.
+3. You can pick a village, see the Home screen, switch to Telugu, and follow a synthetic Daily Needs order.
 4. `adb shell dumpsys package io.github.lokeshvenkat17.villora | grep -E "versionName|versionCode"` shows
-   `0.1.0` and `1`.
+   the expected version name and workflow run number.
 5. `adb shell dumpsys package io.github.lokeshvenkat17.villora | grep "permission"` lists no
    `SYSTEM_ALERT_WINDOW`, storage or vibrate permission as granted.
 6. The result is recorded below.
