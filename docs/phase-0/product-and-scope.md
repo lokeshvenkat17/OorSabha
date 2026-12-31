@@ -1,14 +1,16 @@
 # Product vision and MVP scope
 
+**31 December 2026:** OorSabha is the current product name. Earlier decisions using Villora retain their historical meaning. See the [current product direction and proposals](expanded-scope.md).
+
 **Status:** Approved product scope with accepted zero-cost preview profile
 
 ## Refined product vision
 
-Villora is a configurable, multilingual community service that helps people maintain a trusted relationship with villages they live in, come from, or care about. It gives each selected village a clear noticeboard, event calendar, community feed, and verified local directory. It must remain understandable on a small screen, usable with assistive technology, and tolerant of weak or intermittent mobile networks.
+OorSabha is a configurable, multilingual community service that helps people maintain a trusted relationship with villages they live in, come from, or care about. It gives each selected village a clear noticeboard, event calendar, community feed, and verified local directory. It must remain understandable on a small screen, usable with assistive technology, and tolerant of weak or intermittent mobile networks.
 
-Villora's promise is:
+OorSabha's promise is:
 
-> Open Villora for one minute and understand what is happening in your selected village, what needs attention, and what useful action you can take.
+> Open OorSabha for one minute and understand what is happening in your selected village, what needs attention, and what useful action you can take.
 
 The product name, logo, theme, legal entity, support details, and store metadata are configurable. Runtime branding can vary by deployment. Mobile package identifiers, signing credentials, deep-link domains, and store listings remain build-time configuration because stores and operating systems bind them to a release.
 

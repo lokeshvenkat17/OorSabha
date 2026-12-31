@@ -23,10 +23,10 @@ The model remains capable of the target MVP, but the preview does not activate C
 
 - **User**: internal account, lifecycle status, selected village preference, locale, timestamps.
 - **AuthIdentity**: provider issuer and immutable provider subject mapped to one user.
-- **Session**: only if Villora issues refresh sessions; tracks rotation and revocation without storing plaintext tokens.
+- **Session**: only if OorSabha issues refresh sessions; tracks rotation and revocation without storing plaintext tokens.
 - **AccountDeletionRequest**: request, cooling/verification state, completion, and retention exceptions.
 
-A phone number authenticates an account but is not a public username and does not prove residence. If Villora must retain the number, store encrypted E.164 plus a keyed lookup hash. Never store OTP values.
+A phone number authenticates an account but is not a public username and does not prove residence. If OorSabha must retain the number, store encrypted E.164 plus a keyed lookup hash. Never store OTP values.
 
 ### Geography and membership
 
@@ -262,7 +262,7 @@ Final periods require legal and operational approval.
 
 | Data | Proposed behavior |
 |---|---|
-| OTP codes | Never stored by Villora |
+| OTP codes | Never stored by OorSabha |
 | Provider request IDs | 30–90 days for abuse/support, no message body |
 | Active profile/content | Until user deletes or policy removes |
 | Offline drafts | Device-local until sent/deleted; user controls cleanup |

@@ -3,7 +3,7 @@ inclusion: fileMatch
 fileMatchPattern: 'apps/**/*.{ts,tsx}'
 ---
 
-# Villora UX and accessibility guardrails
+# OorSabha UX and accessibility guardrails
 
 - Preserve the reference identity as configurable defaults: primary `#176B45`, deep green `#123A2B`, accent `#EB892F`, information `#2878AB`, background `#F7FBF4`, surface `#FFFFFF`, border `#D9E4DD`.
 - Community information takes visual priority. Do not put a large marketing illustration or future commerce grid before urgent notices and upcoming events on the daily home screen.

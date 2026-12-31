@@ -1,4 +1,4 @@
-# Villora cross-platform parity
+# OorSabha cross-platform parity
 
 Permanent rule (owner decision 2026-12-16). A resident-facing feature is complete only when it works on **desktop web, mobile web and the installed Android APK**, in English and Telugu. The Next.js admin portal may stay web-only; any admin capability also shown in the resident app uses the same server-side permissions on every platform.
 

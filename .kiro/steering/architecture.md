@@ -1,4 +1,4 @@
-# Villora architecture guardrails
+# OorSabha architecture guardrails
 
 - Use React Native with Expo and Expo Router for mobile, Next.js TypeScript for admin, and ASP.NET Core Web API on .NET 10 LTS for backend.
 - Use TanStack Query for remote client state and an ICU-capable internationalization layer.

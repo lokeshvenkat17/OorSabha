@@ -1,4 +1,6 @@
-# Villora foundation requirements
+# OorSabha foundation requirements
+
+**31 December 2026:** OorSabha is the current product name. Earlier decisions using Villora retain their historical meaning. See the [current product direction and proposals](../../../docs/phase-0/expanded-scope.md).
 
 **Status:** Approved  
 **Scope:** Phase 1 Community MVP and its foundation. Future commerce and transactional phases are excluded.

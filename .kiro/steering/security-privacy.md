@@ -1,4 +1,4 @@
-# Villora security and privacy guardrails
+# OorSabha security and privacy guardrails
 
 - Treat all client values, tokens before validation, provider callbacks, uploads, imported data, user text, object metadata, and fetched content as untrusted.
 - Derive the actor from validated authentication. Authorize every protected operation on the server using current account/suspension state, resource ownership, resource village, active relationship where required, scoped role, organization verification, and resource lifecycle.

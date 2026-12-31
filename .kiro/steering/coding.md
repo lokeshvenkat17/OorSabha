@@ -3,7 +3,7 @@ inclusion: fileMatch
 fileMatchPattern: '**/*.{cs,csproj,ts,tsx,json,yml,yaml}'
 ---
 
-# Villora coding conventions
+# OorSabha coding conventions
 
 - Prefer clear domain language and small explicit functions/classes over patterns or generic frameworks.
 - Keep nullable analysis and strict TypeScript enabled. Do not suppress diagnostics without a documented reason.

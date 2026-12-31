@@ -1,39 +1,11 @@
-# Villora
+# OorSabha
 
-Villora is a provisional, configurable name for a multilingual, mobile-first platform that connects people with their villages and local communities across India.
+OorSabha (formerly Villora) is a Telugu and English community platform for rural India. Its closed preview connects residents to village information and Daily Needs in Narayanavanam and Nagari mandals. Preview sign-in does not verify real phone ownership.
 
-The product is currently in its approved architecture and planning stage. Application implementation has not started.
+**Working locally:** LGD village selection, preview sessions, seller catalogs, orders, in-person cash/UPI collection and seller commission. The shared Expo resident app runs on web and builds for standalone Android. Village administration, publishing and village chat remain planned. The hosted preview and a privately signed APK on a physical device have not been verified.
 
-## Current direction
+- [Run locally](docs/operations/web-demo.md) · [Hosted preview runbook](docs/operations/hosted-preview.md) · [Owner checklist](docs/operations/hosted-preview-checklist.md)
+- [Product decision and roadmap](docs/phase-0/expanded-scope.md) · [Business capability proposals](docs/phase-0/business-capabilities.md) · [Domain architecture](docs/phase-0/architecture.md)
+- [Compatibility and rename inventory](docs/operations/rebranding-inventory.md) · [Accepted ADRs](docs/phase-0/adr/README.md) · [Governance tasks](.kiro/specs/andhra-geography-village-governance/tasks.md)
 
-- Community-first village home, announcements, events, discussions, and local information
-- React Native with Expo for mobile
-- Next.js for the administration console
-- ASP.NET Core on .NET 10 with PostgreSQL
-- Modular-monolith architecture
-- Telugu and English initial interface languages
-- Accessibility, weak-network behavior, privacy, moderation, and village-scoped authorization as core requirements
-- Closed zero-cost preview before any funded public launch
-
-The zero-cost preview is limited to named adult testers and 1–3 manually curated villages. It does not provide real SMS authentication, app-store distribution, critical alerts, guaranteed reminders, or production availability and recovery commitments.
-
-## Documentation
-
-Start with the [Phase 0 planning index](docs/phase-0/README.md).
-
-- [Product vision and MVP scope](docs/phase-0/product-and-scope.md)
-- [Architecture](docs/phase-0/architecture.md)
-- [Domain and database model](docs/phase-0/domain-model.md)
-- [API contract outline](docs/phase-0/api-contract.md)
-- [Testing strategy](docs/phase-0/testing-strategy.md)
-- [Roadmap](docs/phase-0/roadmap.md)
-- [Architecture decision records](docs/phase-0/adr/README.md)
-- [Kiro requirements](.kiro/specs/villora-foundation/requirements.md)
-- [Kiro design](.kiro/specs/villora-foundation/design.md)
-- [Implementation tasks](.kiro/specs/villora-foundation/tasks.md)
-
-## Status
-
-Phase 0 is approved. Phase 1 implementation has not started.
-
-No license has been granted by the repository owner unless a license file is added later.
+The repository and technical identifiers still use the former name where continuity matters. No license has been granted unless the owner adds a license file.

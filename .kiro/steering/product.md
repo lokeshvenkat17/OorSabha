@@ -1,18 +1,18 @@
-# Villora product guardrails
+# OorSabha product guardrails
 
-- Villora is a configurable provisional brand for a multilingual, mobile-first village community platform in India.
+- OorSabha is the official product name for a multilingual, mobile-first village community platform in India.
 - Optimize for a resident understanding what is happening in the selected village and what action they can take within one minute.
 - Community notices, events, discussions, and verified local information stay visible on Home alongside Daily Needs; Daily Needs is the primary income feature (owner decision 2026-12-15).
 - A user may live outside every village they follow. Never infer or claim residence from a phone number, membership, or selected village.
 - The selected village controls presentation context only. It never proves authorization.
-- **Daily Needs (approved 2026-12-15, spec `.kiro/specs/daily-needs-orders`):** registered sellers list products; signed-in customers place order requests; registered delivery agents deliver, collect cash or UPI in person and record the payment; Villora earns a per-seller commission. Pilot scope: Narayanavanam and Nagari mandals only. No in-app payment gateway, no stored card/UPI credentials, no online pharmacy, no live tracking.
+- **Daily Needs (approved 2026-12-15, spec `.kiro/specs/daily-needs-orders`):** registered sellers list products; signed-in customers place order requests; registered delivery agents deliver, collect cash or UPI in person and record the payment; OorSabha earns a per-seller commission. Pilot scope: Narayanavanam and Nagari mandals only. No in-app payment gateway, no stored card/UPI credentials, no online pharmacy, no live tracking.
 - Phase 1 still excludes: in-app payments, ads, sponsored placement, subscriptions, premium membership, jobs/services listings, rentals, property, group buying, matchmaking, polls, lost and found, voice search and live tracking. Chat, voice and video calls are planned for a later phase and need their own spec (moderation, reporting, privacy and relay cost first).
 - Do not add future-phase tables, endpoints, navigation destinations, teaser tiles, or abstractions without an approved spec.
 - The MVP navigation is Home, Community, Create, Notifications, and More. Daily Needs is reached from Home and More; seller and delivery-agent portals have their own sign-in entry under More. Village chat lives inside Community (Feed | Chat) with an unread badge; it does not add a sixth tab.
 - **Resident access is open (owner decision 2026-12-16).** A signed-in resident chooses a published village and enters it immediately: no approval queue, invitation or waiting period. Choosing a village records the selection and an automatic resident relationship; it never grants administrative permissions. Supersedes the earlier request-to-join default.
-- **Roles (2026-12-16):** Resident, Village Admin (explicitly assigned per village, active until revoked or replaced by a Platform Admin; no mandatory expiry) and Platform Admin. No separate Moderator role for now. A Village Admin is a Villora role, not a Gram Panchayat official.
+- **Roles (2026-12-16):** Resident, Village Admin (explicitly assigned per village, active until revoked or replaced by a Platform Admin; no mandatory expiry) and Platform Admin. No separate Moderator role for now. A Village Admin is an OorSabha role, not a Gram Panchayat official.
 - **Content (2026-12-16):** residents publish ordinary posts directly, subject to validation, rate limits, reports and admin removal. Events and announcements submitted by residents stay private until a Village Admin approves them and then publishes them (approval and publication stay separate; nobody approves their own submission). Create offers Post, Announcement and Event, and says which are reviewed.
-- **Village information:** LGD names, codes, hierarchy and provenance are read-only. Village Admins edit only Villora's community information (description, facilities, organizations, reviewed public contacts) for their villages.
+- **Village information:** LGD names, codes, hierarchy and provenance are read-only. Village Admins edit only OorSabha's community information (description, facilities, organizations, reviewed public contacts) for their villages.
 - Every feature ships on web and Android together; do not defer the Android side.
 - Telugu and English are launch UI languages. Keep language/state/region behavior extensible and do not hardcode Telugu-specific business rules.
 - Verification badges require an operational verification record with evidence, reviewer, scope, validity, and revocation. Never implement a decorative boolean badge.

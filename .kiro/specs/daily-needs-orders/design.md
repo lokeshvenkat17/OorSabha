@@ -1,5 +1,7 @@
 # Daily Needs orders: design
 
+**31 December 2026:** OorSabha is the current product name. Earlier decisions using Villora retain their historical meaning. See the [current product direction and proposals](../../../docs/phase-0/business-capabilities.md).
+
 ## Module
 
 New module `Villora.Modules.Commerce` with schema `commerce` ([ADR 0009](../../../docs/phase-0/adr/0009-commerce-module.md)). It references only the shared kernel, like the other modules. HTTP endpoints and role checks live in `Villora.Api`. It links to Identity users and Geography villages and sub-districts by ID only.

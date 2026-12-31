@@ -1,5 +1,7 @@
 # Architecture decision records
 
+**31 December 2026:** OorSabha is the current product name. Earlier decisions using Villora retain their historical meaning. See the [current product direction and proposals](../expanded-scope.md).
+
 ADRs 0001–0010 are **Accepted**. The product owner approved ADRs 0001–0006 and accepted the explicit ₹0 deployment constraint recorded by ADR 0007 on 31 October 2026.
 
 | ADR | Decision |

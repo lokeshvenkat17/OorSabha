@@ -1,5 +1,7 @@
 # Phase-wise roadmap
 
+**31 December 2026:** OorSabha is the current product name. Earlier decisions using Villora retain their historical meaning. See the [current product direction and proposals](expanded-scope.md).
+
 **Status:** Approved roadmap with accepted zero-cost preview profile  
 **Estimation basis:** Person-weeks of focused engineering/product/design effort, not calendar commitments. Ranges exclude procurement, legal review, translation turnaround, app-store review, and moderator hiring. Parallel delivery depends on team size.
 
