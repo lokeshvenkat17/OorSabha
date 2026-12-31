@@ -43,9 +43,22 @@ public static class WebApp
             FileProvider = files,
             OnPrepareResponse = context => SetHeaders(context.Context, context.File.Name),
         });
+        // The resident SPA fallback also matches extensionless paths, including /admin/.
+        // Serve the separate Next export explicitly; never substitute the Expo index for an admin page.
+        var adminIndex = Path.Combine(root, "admin", "index.html");
+        if (File.Exists(adminIndex))
+        {
+            app.MapGet("/admin", (HttpContext context) =>
+            {
+                SetHeaders(context, "index.html");
+                return Results.File(adminIndex, "text/html; charset=utf-8");
+            }).ExcludeFromDescription();
+        }
+
         app.MapFallback(async context =>
         {
             if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
+                || context.Request.Path.StartsWithSegments("/admin", StringComparison.OrdinalIgnoreCase)
                 || !HttpMethods.IsGet(context.Request.Method))
             {
                 context.Response.StatusCode = StatusCodes.Status404NotFound;

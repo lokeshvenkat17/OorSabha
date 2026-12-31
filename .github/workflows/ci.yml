@@ -157,3 +157,8 @@ jobs:
           trap 'docker stop preview-ci >/dev/null' EXIT
           curl -fsS --retry 12 --retry-all-errors --retry-delay 1 --max-time 10 http://localhost:10000/api/v1/health/live
           curl -fsS http://localhost:10000/ | grep -qi '<!doctype html'
+          curl -fsS http://localhost:10000/admin/ -o /tmp/admin.html
+          grep -q 'OorSabha operations' /tmp/admin.html
+          admin_asset=$(grep -oE '/admin/_next/static/[^" ]+\.js' /tmp/admin.html | head -1)
+          test -n "$admin_asset" && curl -fsS "http://localhost:10000$admin_asset" -o /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:10000/admin/not-a-page)" = 404

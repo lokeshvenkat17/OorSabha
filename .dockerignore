@@ -19,3 +19,6 @@ infra
 **/.DS_Store
 **/*.env
 **/.env*
+
+# Browser test workspaces may contain local-only credentials and screenshots.
+**/.phase1.*

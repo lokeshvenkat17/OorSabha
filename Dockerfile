@@ -8,16 +8,17 @@ ENV EXPO_NO_TELEMETRY=1 CI=true
 WORKDIR /src
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-# Every workspace manifest is copied so the frozen lockfile matches; only the mobile app is installed.
+# Every workspace manifest is copied so the frozen lockfile matches; both static clients use their locked dependencies.
 COPY apps/mobile/package.json apps/mobile/
 COPY apps/admin/package.json apps/admin/
 COPY packages/api-client/package.json packages/api-client/
-RUN pnpm install --frozen-lockfile --filter @villora/mobile... --filter @villora/api-client
+RUN pnpm install --frozen-lockfile --filter @villora/mobile... --filter @villora/admin... --filter @villora/api-client
 COPY contracts contracts
 COPY packages packages
 COPY apps/mobile apps/mobile
+COPY apps/admin apps/admin
 # The web build talks to the API on its own origin, so no API address is compiled in.
-RUN pnpm gen:api-client && pnpm --filter @villora/mobile web:export
+RUN pnpm gen:api-client && pnpm --filter @villora/mobile web:export && pnpm build:admin
 
 # ---- 2. API ----
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api
@@ -34,6 +35,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=api /out ./
 COPY --from=web /src/apps/mobile/dist ./webapp
+COPY --from=web /src/apps/admin/out ./webapp/admin
 ENV ASPNETCORE_ENVIRONMENT=Production \
     ASPNETCORE_HTTP_PORTS=10000 \
     Hosting__WebAppPath=/app/webapp \

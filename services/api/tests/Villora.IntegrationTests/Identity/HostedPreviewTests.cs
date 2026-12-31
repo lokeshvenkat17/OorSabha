@@ -138,6 +138,19 @@ public sealed class HostedPreviewTests : IDisposable
     }
 
     [Fact]
+    public async Task The_operations_export_is_served_without_falling_back_to_the_resident_app()
+    {
+        Directory.CreateDirectory(Path.Combine(_webRoot, "admin"));
+        File.WriteAllText(Path.Combine(_webRoot, "admin", "index.html"), "<!doctype html><title>Operations entry</title>");
+        var client = Client(Production());
+        using var admin = await client.GetAsync("/admin/", TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, admin.StatusCode);
+        Assert.Contains("Operations entry", await admin.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+        using var missing = await client.GetAsync("/admin/not-a-page", TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
+    [Fact]
     public async Task The_web_app_is_served_with_caching_rules_and_api_paths_stay_problems()
     {
         var client = Client(Production());

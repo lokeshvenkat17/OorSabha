@@ -4,7 +4,7 @@
 
 ## A. Confirm the release and the ₹0 boundary
 
-One public HTTPS origin serves the resident web app at `/` and ASP.NET API at `/api/v1`; the standalone Android APK calls that origin. Only named adult testers may sign in; preview sign-in does **not** verify a real phone number. Use synthetic shop/order/contact data, no real payments. Limit participation to the approved 1–3 villages within Narayanavanam and Nagari. No public registration, SMS, Firebase, critical alerts, reliable scheduled reminders, verified badges, payment gateway, store listing or production availability promise. Singapore processing requires minimal data; do not expand the pilot without privacy and legal review.
+One public HTTPS origin serves the resident web app at `/`, the static operations entry at `/admin/`, and ASP.NET API at `/api/v1`; the standalone Android APK calls that origin. Only named adult testers may sign in; preview sign-in does **not** verify a real phone number. Use synthetic shop/order/contact data, no real payments. Limit participation to the approved 1–3 villages within Narayanavanam and Nagari. No public registration, SMS, Firebase, critical alerts, reliable scheduled reminders, verified badges, payment gateway, store listing or production availability promise. Singapore processing requires minimal data; do not expand the pilot without privacy and legal review.
 
 **Official documentation checked 31 December 2026 (UTC); no account or region-specific provisioning verified.** Recheck live dashboards immediately before creation and record plan, region and date, never a billing screenshot containing personal information.
 
@@ -191,3 +191,5 @@ Record failures and block rollout for missing parity, wrong-scope access, missin
 ### Operator handoff
 
 A–G are mandatory for hosting; partner enrollment is optional unless testing orders. H–I are mandatory for claiming Android readiness. J applies to updates. The owner handles account authorization, CAPTCHAs, vault entries, signing key and device. Kiro can prepare commands, inspect redacted errors and verify public endpoints only on request. Return only checklist ID, outcome and safe evidence (version, public origin, build SHA, run ID or public certificate fingerprint). Never send a secret or screenshot of a secret setting. On CI failure open the run → failed job → first failed step; report the step and redacted error, not an entire log. A failing image job blocks deployment even when web and backend tests pass.
+
+The image includes the Next.js static export under `/admin/`. After deployment open that address, check the session status, and confirm that a resident session exposes no administrative records or commands. This is not yet a staff login or role-management dashboard.

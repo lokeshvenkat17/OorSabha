@@ -64,3 +64,6 @@ apps/mobile/expo-env.d.ts
 packages/api-client/src/generated/
 # Local government source evidence and derivatives; review rights before redistribution.
 /.local/lgd/
+
+# Private disposable local browser rehearsal artifacts.
+apps/mobile/.phase1.*/
