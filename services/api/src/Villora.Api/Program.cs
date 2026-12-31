@@ -1,3 +1,4 @@
+using Villora.Api.Administration;
 using Villora.Api.Commerce;
 using Villora.Api.Community;
 using Villora.Api.Geography;
@@ -28,6 +29,10 @@ if (args.Length > 0 && args[0] == CommerceCommand.Name)
     return await CommerceCommand.RunAsync(args[1..]);
 }
 
+if (args.Length > 0 && args[0] == "staff")
+{
+    return await StaffCommand.RunAsync(args[1..]);
+}
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Logging.AddVilloraLogging();
@@ -47,6 +52,7 @@ builder.Services.AddSingleton<PageCursors>();
 builder.Services.AddGeographyPublication();
 builder.Services.AddVillageSelection();
 builder.Services.AddVilloraIdentity();
+builder.Services.AddScoped<StaffAccess>();
 builder.Services.AddScoped<Villora.Modules.Commerce.Application.CommerceService>();
 // Malformed or unknown-field JSON is a 400 problem in every environment, never a developer exception page.
 builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o => o.ThrowOnBadRequest = false);
@@ -80,6 +86,7 @@ var v1 = app.MapGroup("/api/v1");
 v1.MapHealthEndpoints();
 v1.MapGeographyEndpoints();
 v1.MapAuthEndpoints();
+v1.MapStaffEndpoints();
 v1.MapCommerceEndpoints();
 v1.MapVillageSelection();
 app.MapWebApp();

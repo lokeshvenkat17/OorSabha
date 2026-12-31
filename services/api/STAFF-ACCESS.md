@@ -1,0 +1,63 @@
+# First platform staff assignment
+
+This backend slice has one named PlatformAdmin slot. No phone, resident relationship, preview persona, HTTP registration, village-admin grant, or default password can open it. The slot survives revocation. Do not delete the row or downgrade/reapply the migration to reopen it.
+
+## Operator setup (Unix, on a trusted host)
+
+Use a named operator OS account, an encrypted private volume, trusted path ancestors, and an authorized database connection injected as `ConnectionStrings__Villora` by the secret manager. Keep DB and private-key access restricted: these privileges control recovery. The operator identifier and reason ticket are audit labels, not proof of operator identity. Restrict shell access and retain independent named access logs. Do not use a shared OS account, CI artifacts, chat, recordings, shell tracing, or a web-served directory for enrollment.
+
+From the repository root, in zsh/bash, set `STAFF_PRIVATE` to a **new absolute directory on the private volume**. For a new installation only:
+
+```sh
+set +x
+umask 077
+mkdir -m 700 "$STAFF_PRIVATE"
+export Staff__KeyFile="$STAFF_PRIVATE/seed-key.pem"
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$Staff__KeyFile"
+chmod 600 "$Staff__KeyFile"
+```
+
+Never regenerate over an existing key. Mount this PKCS#8 private key read-only for the API, mode 0400/0600 in its own 0700 directory. Distribute the key separately from the database and back it up privately. Seed encryption uses RSA-OAEP-SHA256. API and CLI need the same key. Set `Staff__Origin` on the API to the exact external HTTPS origin (e.g. `https://staff.example.invalid`), without a path or trailing slash. TLS must terminate at the API or its trusted ingress; never expose a forwarded-header-trusting origin server directly. No staff HTTP access is intended without these settings. Keep clocks synchronized.
+
+## Commands
+
+Build and release migrations through the existing controlled process. Run migration commands only against a confirmed authorized target; never use a shared database for rehearsal.
+
+```sh
+dotnet build services/api/Villora.slnx
+api=services/api/src/Villora.Api
+dotnet run --no-build --no-launch-profile --project "$api" -- migrate
+dotnet run --no-build --no-launch-profile --project "$api" -- staff bootstrap named-admin named-operator TICKET-123 "$STAFF_PRIVATE/enrollment"
+```
+
+Arguments after `staff`: `ACTION STAFF_NAME OPERATOR_ID REASON_TICKET [ABSOLUTE_FILE]`. Identifiers are case-sensitive ASCII, 1–64 characters, start alphanumeric, then alphanumeric, dot, hyphen or underscore. Use an actual individual and an approved reason ticket. No secret belongs in an argument. Exit 0 = committed, 1 = refused/error, 2 = invalid invocation. There is no success output from the command.
+
+Bootstrap creates a **new** owner-only file (never overwrites). Privately transfer it to the named admin. Line 1 is a generated 256-bit password for their password manager. Line 2 is a Base32 seed for their authenticator (TOTP, SHA-1, six digits, period 30 seconds). Never pipe either to a terminal or log. Until confirmation, neither credential grants access. Within 15 minutes, have the admin provide the current authenticator code privately; use secure input/file transfer to write just the six digits into a fresh 0600 file on the private volume, not a shell command line. Then run:
+
+```sh
+dotnet run --no-build --no-launch-profile --project "$api" -- staff confirm named-admin named-operator TICKET-123 "$STAFF_PRIVATE/confirmation"
+```
+
+The confirmation step consumes the code. Wait for the next authenticator step before login. Dispose of the transfer and confirmation files (including editor copies) under your private-volume disposal policy. If the command failed after creating a file, treat it as sensitive even if the DB transaction did not commit. Never use a stale bundle. Use a new output filename for each attempt.
+
+```sh
+# After independent identity verification and documented approval:
+dotnet run --no-build --no-launch-profile --project "$api" -- staff recover named-admin named-operator TICKET-456 "$STAFF_PRIVATE/replacement"
+# Transfer new factors, then confirm with a fresh code file as above.
+# Permanent removal, NOT the first step of recovery:
+dotnet run --no-build --no-launch-profile --project "$api" -- staff revoke named-admin named-operator TICKET-789
+```
+
+Recovery works on a pending or confirmed assignment, not a revoked one. On commit it replaces both factors, clears the prior session, and requires fresh enrollment confirmation. It can use a replacement key for this singleton if the old key is lost; coordinate the API key mount before confirmation. Revocation invalidates access on the next request and erases the stored credentials. This slice deliberately has no successor-assignment command. Audit events use the existing insert-only application recorder in the same transaction, with platform role scope, named target, actor, reason and correlation ID. Protect the audit schema from runtime UPDATE/DELETE and apply the project's retention policy at deployment.
+
+## HTTP contract
+
+All routes require HTTPS and the configured host. Both POSTs require the browser's exact `Origin: <Staff__Origin>` **and** `X-Staff-Request: 1`; missing or cross-origin CSRF headers return 403. Do not enable credentialed cross-origin writes. Responses use `Cache-Control: no-store`.
+
+| Method and route | Input | Success |
+|---|---|---|
+| `POST /api/v1/admin/login` | `application/json` object with string fields `name`, `password`, `code` (six ASCII digits, preserve leading zeros); no extra fields | 204, empty body; `Set-Cookie: __Host-oorsabha_staff=…; Path=/; Secure; HttpOnly; SameSite=Strict` with expiry |
+| `GET /api/v1/admin/me` | Staff cookie only | 200 `{"name":"named-admin","role":"PlatformAdmin"}` |
+| `POST /api/v1/admin/logout` | Staff cookie; empty body | 204, session revoked and cookie expired |
+
+No bearer, refresh token, resident cookie, or sliding expiry. Only the digest of the random 256-bit session token is persisted. One session at a time, 15-minute absolute lifetime. Every protected request checks the current assignment. There are no high-impact HTTP actions in this slice. Invalid credentials, replay, disabled/pending assignment, throttled attempts and missing/expired sessions return generic 401 Problem Details. Malformed JSON/unknown fields: 400; unsupported login media type: 415. The database serializes consumption of the TOTP time-step (current ±1) and issuance of the session. After confirmation the singleton has a shared budget of six credential checks per five minutes across processes and names; this bounds guessing but repeated attempts can temporarily deny staff login. Operator recovery is not a public throttle reset.
