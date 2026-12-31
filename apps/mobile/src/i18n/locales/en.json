@@ -163,6 +163,9 @@
     "endsAt": "Ends {{time}}"
   },
   "directory": {
+    "description": "About this village",
+    "descriptionEmpty": "No public description has been added yet.",
+    "descriptionError": "Could not load the village description. Check your connection and try again.",
     "title": "Village information",
     "subtitle": "Public places and services",
     "filterLabel": "Filter by category",

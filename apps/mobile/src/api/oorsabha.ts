@@ -81,6 +81,25 @@ export function useVillage(villageId: string | null) {
   });
 }
 
+/** The API returns a single original-language paragraph, not a translation map. */
+export function useVillageDescription(villageId: string | null) {
+  const lang = useLang();
+  return useQuery({
+    queryKey: ['description', lang, villageId],
+    enabled: !!villageId,
+    retry: false,
+    networkMode: 'always',
+    queryFn: async () => {
+      const view = await get<S['DescriptionView']>(
+        `/api/v1/villages/${encodeURIComponent(villageId!)}/description`,
+        { language: lang },
+      );
+      if (view.villageId !== villageId || typeof view.description !== 'string')
+        throw new Error('invalid_description_response');
+      return view.description;
+    },
+  });
+}
 // ---- Daily Needs ----
 
 export function useSellers(villageId: string | null) {

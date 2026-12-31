@@ -15,8 +15,12 @@ export async function checkAccess({ signal }: { signal: AbortSignal }) {
   const api = sessionClient();
   const options = { signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) };
   const staff = await api.GET('/api/v1/admin/me', options);
-  if (staff.response.ok && staff.data?.role === 'PlatformAdmin' && staff.data.name) {
-    return { kind: 'staff', name: staff.data.name } as const;
+  if (
+    staff.response.ok &&
+    (staff.data?.role === 'PlatformAdmin' || staff.data?.role === 'VillageAdmin') &&
+    staff.data.name
+  ) {
+    return { kind: 'staff', name: staff.data.name, role: staff.data.role } as const;
   }
   if (staff.response.status !== 401) throw new Error('access_unconfirmed');
   const resident = await api.GET('/api/v1/me', options);

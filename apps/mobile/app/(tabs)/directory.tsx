@@ -13,6 +13,8 @@ import { DIRECTORY_CATEGORIES, type DirectoryCategory } from '../../src/data/typ
 import { useSelectedVillage } from '../../src/state/useSelectedVillage';
 import { colors } from '../../src/theme/tokens';
 
+import { Button } from '../../src/components/Button';
+import { useVillageDescription } from '../../src/api/oorsabha';
 type CategoryFilter = 'all' | DirectoryCategory;
 
 function initialFilter(param: string | undefined): CategoryFilter {
@@ -27,6 +29,7 @@ export default function DirectoryScreen() {
   const { category: categoryParam } = useLocalSearchParams<{ category?: string }>();
   const content = useContent();
   const village = useSelectedVillage();
+  const description = useVillageDescription(village?.id ?? null);
   // Tab screens stay mounted, so a new `category` route parameter must win over an older chip choice.
   // The choice remembers which parameter it was made under; a different parameter resets to it.
   const [choice, setChoice] = useState<{ param: string | undefined; value: CategoryFilter }>({
@@ -45,6 +48,23 @@ export default function DirectoryScreen() {
   return (
     <Screen>
       <PageHeader title={t('directory.title')} back={{ fallback: '/home' }} />
+      <AppText accessibilityRole="header" variant="heading">
+        {t('directory.description')}
+      </AppText>
+      <AppText accessibilityLiveRegion="polite">
+        {description.isError || description.isPaused
+          ? t('directory.descriptionError')
+          : description.isPending
+            ? t('common.loading')
+            : description.data || t('directory.descriptionEmpty')}
+      </AppText>
+      {(description.isError || description.isPaused) && (
+        <Button
+          label={t('common.retry')}
+          disabled={description.isFetching}
+          onPress={() => void description.refetch()}
+        />
+      )}
       <AppText color={colors.textSecondary}>{t('directory.subtitle')}</AppText>
 
       <View accessibilityRole="radiogroup" accessibilityLabel={t('directory.filterLabel')}>

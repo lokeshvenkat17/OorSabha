@@ -107,3 +107,14 @@ legend {
 li {
   margin-block: 0.65rem;
 }
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 6rem;
+  resize: vertical;
+  font: inherit;
+  color: inherit;
+  padding: 0.5rem;
+  border: 1px solid #59725f;
+  border-radius: 0.4rem;
+}

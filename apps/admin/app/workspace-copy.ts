@@ -1,0 +1,46 @@
+export const workspaceCopy = {
+  en: {
+    title: 'Assigned villages',
+    choose: 'Choose an assigned village',
+    empty: 'No villages available.',
+    description: 'Public village description',
+    help: 'Use one paragraph of up to 2,000 characters. Do not include personal details or contacts. Clear the text to remove the description.',
+    reason: 'Reason ticket',
+    ticket:
+      'Start with a letter or digit. Use only ASCII letters, digits, dots, underscores or hyphens (up to 64 characters).',
+    save: 'Save description',
+    reload: 'Reload from server',
+    version: 'Version',
+    saved: 'Description saved.',
+    stale: 'This copy is outdated. Reload and review the current text before editing again.',
+    unknown: 'Save outcome unknown. Reload to check the current version before editing again.',
+    denied: 'This village is no longer accessible.',
+    failed: 'Request failed. Check your connection and try again.',
+    busy: 'Loading…',
+    history: 'Versions saved in this editor',
+    historyHelp:
+      'Shows up to 20 recent saves confirmed since opening this village. Earlier revision history is not available here.',
+  },
+  te: {
+    title: 'మీకు కేటాయించిన గ్రామాలు',
+    choose: 'కేటాయించిన గ్రామాన్ని ఎంచుకోండి',
+    empty: 'గ్రామాలు అందుబాటులో లేవు.',
+    description: 'గ్రామం గురించి ప్రజలకు కనిపించే వివరణ',
+    help: 'ఒక పేరాలో గరిష్ఠంగా 2,000 అక్షరాలు రాయండి. వ్యక్తిగత లేదా సంప్రదింపు వివరాలు చేర్చవద్దు. వివరణ తొలగించడానికి వచనాన్ని ఖాళీ చేయండి.',
+    reason: 'కారణం తెలిపే టికెట్',
+    ticket:
+      'ఆంగ్ల అక్షరం లేదా అంకెతో ప్రారంభించండి. ఆంగ్ల అక్షరాలు, అంకెలు, చుక్కలు, అండర్‌స్కోర్‌లు లేదా హైఫన్‌లు మాత్రమే వాడండి (గరిష్ఠంగా 64 అక్షరాలు).',
+    save: 'వివరణను సేవ్ చేయండి',
+    reload: 'సర్వర్ నుండి మళ్లీ లోడ్ చేయండి',
+    version: 'సంచిక',
+    saved: 'వివరణ సేవ్ అయింది.',
+    stale: 'ఈ సంచిక పాతది. మళ్లీ లోడ్ చేసి ప్రస్తుత వివరణ చదివిన తర్వాతే మార్చండి.',
+    unknown: 'వివరణ సేవ్ అయిందో నిర్ధారణ కాలేదు. మళ్లీ లోడ్ చేసి ప్రస్తుత సంచికను చూడండి.',
+    denied: 'ఈ గ్రామానికి ఇప్పుడు అనుమతి లేదు.',
+    failed: 'అభ్యర్థన విఫలమైంది. కనెక్షన్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.',
+    busy: 'లోడ్ అవుతోంది…',
+    history: 'ఈ ఎడిటర్‌లో సేవ్ చేసిన సంచికలు',
+    historyHelp:
+      'ఈ గ్రామాన్ని తెరిచిన తర్వాత సేవ్ అయిన చివరి 20 సంచికల వరకు ఇక్కడ కనిపిస్తాయి. అంతకుముందు చరిత్ర ఇక్కడ అందుబాటులో లేదు.',
+  },
+} as const;

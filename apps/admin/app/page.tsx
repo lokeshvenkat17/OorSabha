@@ -6,6 +6,7 @@ import { Assignments, type SavedAttempt } from './assignments';
 import { managementCopy } from './management-copy';
 import { checkAccess, sessionClient, staffPostOptions } from './session';
 
+import { Workspace } from './workspace';
 function Portal() {
   const [lang, setLang] = useState<keyof typeof copy>('en');
   const t = copy[lang];
@@ -13,6 +14,7 @@ function Portal() {
     document.documentElement.lang = lang;
     document.title = t.title;
   }, [lang, t]);
+  const [mode, setMode] = useState<'platform' | 'village'>('platform');
   const [challenge, setChallenge] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<'refused' | 'unavailable' | null>(null);
@@ -59,14 +61,19 @@ function Portal() {
       if (event) {
         const fields = new FormData(event.currentTarget);
         event.currentTarget.reset();
-        ({ response } = await api.POST('/api/v1/admin/login', {
-          ...(await staffPostOptions(api)),
-          body: {
-            name: String(fields.get('name')),
-            password: String(fields.get('password')),
-            code: String(fields.get('code')),
+        ({ response } = await api.POST(
+          (session?.kind === 'staff' ? session.role === 'VillageAdmin' : mode === 'village')
+            ? '/api/v1/admin/workspace/login'
+            : '/api/v1/admin/login',
+          {
+            ...(await staffPostOptions(api)),
+            body: {
+              name: String(fields.get('name')),
+              password: String(fields.get('password')),
+              code: String(fields.get('code')),
+            },
           },
-        }));
+        ));
       } else {
         ({ response } = await api.POST('/api/v1/admin/logout', await staffPostOptions(api)));
       }
@@ -114,7 +121,7 @@ function Portal() {
             t.checking
           ) : session.kind === 'staff' ? (
             <>
-              {t.authorized}
+              {session.role === 'VillageAdmin' ? t.village : t.platform}
               <br />
               {t.signedIn}: <strong>{session.name}</strong>
             </>
@@ -130,6 +137,19 @@ function Portal() {
         )}
         {formOpen ? (
           <form method="post" autoComplete="off" onSubmit={write}>
+            {session.kind !== 'staff' && (
+              <label>
+                {t.mode}
+                <select
+                  value={mode}
+                  disabled={busy}
+                  onChange={(e) => setMode(e.target.value === 'village' ? 'village' : 'platform')}
+                >
+                  <option value="platform">{t.platform}</option>
+                  <option value="village">{t.village}</option>
+                </select>
+              </label>
+            )}
             <p>{t.challenge}</p>
             <label>
               {t.name}
@@ -197,7 +217,22 @@ function Portal() {
           {t.retry}
         </button>
       </section>
-      {session?.kind === 'staff' && (
+      {session?.kind === 'staff' && session.role === 'VillageAdmin' && (
+        <Workspace
+          key={session.name}
+          actor={session.name}
+          lang={lang}
+          blocked={busy || formOpen}
+          freshUntil={freshUntil}
+          reauth={() => {
+            setFreshUntil(0);
+            setChallenge(true);
+            window.scrollTo(0, 0);
+          }}
+          checkSession={() => void access.refetch()}
+        />
+      )}
+      {session?.kind === 'staff' && session.role === 'PlatformAdmin' && (
         <Assignments
           key={session.name}
           lang={lang}
