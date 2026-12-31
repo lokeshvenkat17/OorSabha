@@ -21,8 +21,8 @@
 | Pending | 15 · G — Check sign-in | 14 | Product Owner | Preview disclosure, correct identity, reload, sign-out, unconfigured number and protected-role refusals checked on both browsers. |
 | Pending | 16 · H — Sign | 15 | Product Owner | Existing key verified or first key generated; encrypted backup, expected public cert SHA-256 and four Actions secrets in place. |
 | Pending | 17 · H — Build | 16 | Product Owner | Approved workflow SHA, actual HTTPS origin, debug signing false; successful run ID, run-number versionCode, matching cert recorded. |
-| Pending | 18 · H — Retrieve | 17 | Product Owner | `oorsabha-preview-apk` downloaded within 3 days; unzipped release APK retained privately. |
-| Pending | 19 · I — Install | 18 | Product Owner | Named physical device, model, OS, version, install and launch without Metro recorded; install-source permission turned back off. |
+| Pending | 18 · H — Retrieve | 17 | Product Owner | `oorsabha-preview-apk` downloaded within 3 days; unzipped release APK retained privately; manifest applicationId verified as `io.github.lokeshvenkat17.oorsabha`. |
+| Pending | 19 · I — Install | 18 | Product Owner | Fresh install for new ID; leave any former Villora install/data intact. Named physical device, model, OS, version, install and launch without Metro recorded; install-source permission turned back off. |
 | Pending | 20 · I — Test | 19 | Product Owner | Fill matrix below against named backend, including synthetic role/order/commission flow. Record defects or untested scope. |
 | Pending | 21 · I — Decide | 20 | Product Owner | Owner go/no-go with date and scope. On go, distribute only to named testers; share credentials separately and privately. |
 | Pending | 22 · J — Schedule operations | 21 | Product Owner | Assign usage review, pre-release backup/rollback checks, offboarding/rotation and end-of-pilot retention review. These remain owner actions. |

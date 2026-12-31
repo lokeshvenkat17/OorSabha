@@ -16,6 +16,8 @@ The earlier LAN preview was debug-signed; hosted builds require private signing.
 
 **Status (2026-12-15): the connected preview APK builds in GitHub Actions** (run 49488521480, 96 MB, debug-signed). Its bundle contains the configured API address, the SecureStore session code and the Daily Needs screens, and no fictional villages. **Installing and using it on a phone has not been verified yet.**
 
+**Current Android ID (31 December 2026):** `io.github.lokeshvenkat17.oorsabha` is a fresh install, not an update to `.villora`. Offline prebuild verified the new applicationId and namespace; no new APK, install or device results. See the [identity decision and exact validation](rebranding-inventory.md#android-only-identity-decision--31-december-2026).
+
 ## Release signing
 
 Every APK must be signed with the **same private key**, or Android refuses to install it over the previous one. OorSabha's key lives only on your Mac (and a backup) and in GitHub Actions secrets; it is never committed. The app config plugin `apps/mobile/plugins/withReleaseSigning.js` makes Gradle read it from environment variables, and the workflow fails if the secrets are missing (unless you tick `allow_debug_signing` for a throwaway build).
@@ -36,17 +38,17 @@ rm oorsabha-release.jks.b64
 
 Back up `oorsabha-release.jks` and both passwords somewhere safe outside the repository (for example a password manager). If the key is lost, every phone must uninstall the previous app before installing a build signed with a new key.
 
-Each workflow run sets `versionCode` to the run number, so a newer APK always installs as an update, and prints the signing certificate's SHA-256: it must be the same in every build.
+Each workflow run sets `versionCode` to the run number, so a newer APK can update an install with the same applicationId and signer, and prints the signing certificate's SHA-256: it must be the same in every build.
 
 ## Install on your phone
 
 1. Actions → *Android preview APK (manual)* → the successful run → download `oorsabha-preview-apk` (kept 3 days) and unzip it.
 2. Copy `app-release.apk` to the phone (USB, Google Drive or email to yourself) and open it. Allow "Install unknown apps" for the app you opened it with when Android asks.
-3. **First release-signed install only:** if an older Villora APK (debug-signed) is installed, uninstall it first.
+3. If the former Villora package is present, leave it installed. Launch OorSabha by its icon and sign in anew; its private storage is separate.
 4. Open OorSabha, choose a mandal and village, then *More → Sign in* with your preview number and code.
 5. Record the evidence separately, as the [cross-platform rules](../../.kiro/steering/cross-platform.md) require: built (run ID, versionCode, certificate SHA-256), installed (phone model, Android version), and tested on the device (which flows, against which URL).
 
-## What has and has not been verified
+## Historical verification (former Villora package only)
 
 | Item | State |
 |---|---|
@@ -169,9 +171,9 @@ The APK counts as verified only when **all** of these hold:
 2. The app launches with **no** Metro server running, shows the Welcome screen with the OorSabha text branding and the
    Preview label, and does not show a development launcher.
 3. You can pick a village, see the Home screen, switch to Telugu, and follow a synthetic Daily Needs order.
-4. `adb shell dumpsys package io.github.lokeshvenkat17.villora | grep -E "versionName|versionCode"` shows
+4. `adb shell dumpsys package io.github.lokeshvenkat17.oorsabha | grep -E "versionName|versionCode"` shows
    the expected version name and workflow run number.
-5. `adb shell dumpsys package io.github.lokeshvenkat17.villora | grep "permission"` lists no
+5. `adb shell dumpsys package io.github.lokeshvenkat17.oorsabha | grep "permission"` lists no
    `SYSTEM_ALERT_WINDOW`, storage or vibrate permission as granted.
 6. The result is recorded below.
 
@@ -188,7 +190,7 @@ The APK counts as verified only when **all** of these hold:
 - Gradle cannot resolve a JS package: run `pnpm why react-native` and confirm a single version.
 - Version mismatch warnings: `pnpm --filter @villora/mobile exec expo install --check`.
 - `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: an app with this identifier but a different signing key is installed.
-  Uninstall it first (`adb uninstall io.github.lokeshvenkat17.villora`).
+  Stop and verify the package and certificate. Do not remove an install or erase its data without the device owner’s approval.
 - `INSTALL_FAILED_VERSION_DOWNGRADE`: raise `versionCode` in `app.config.ts`.
 
 ## Limits of the preview build

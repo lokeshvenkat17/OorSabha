@@ -8,7 +8,7 @@ import type { ExpoConfig } from 'expo/config';
  * (ADR 0007 forbids buying one). It is acceptable for direct-installed preview builds. Change it
  * before any store release: identifiers cannot change once published.
  */
-const APPLICATION_ID = 'io.github.lokeshvenkat17.villora';
+const IOS_BUNDLE_ID = 'io.github.lokeshvenkat17.villora';
 
 // Reference palette (steering: ux-accessibility). Splash and web theme reuse it.
 const PRIMARY = '#176B45';
@@ -27,7 +27,7 @@ const config: ExpoConfig = {
   orientation: 'default',
   icon: './assets/images/icon.png',
   android: {
-    package: APPLICATION_ID,
+    package: 'io.github.lokeshvenkat17.oorsabha',
     // Must grow with every APK so Android installs it as an update. CI passes the workflow run number.
     versionCode: Number(process.env.VILLORA_VERSION_CODE ?? 1),
     // Least privilege: the app needs only INTERNET. These are added by default tooling and are unused.
@@ -47,7 +47,7 @@ const config: ExpoConfig = {
     },
   },
   ios: {
-    bundleIdentifier: APPLICATION_ID,
+    bundleIdentifier: IOS_BUNDLE_ID,
     supportsTablet: true,
   },
   web: {
