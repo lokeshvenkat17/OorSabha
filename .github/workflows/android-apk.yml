@@ -12,6 +12,13 @@ on:
           same Wi-Fi as your computer: http://<computer-ip>:5080. http:// addresses allow cleartext traffic.
         required: true
         type: string
+      allow_debug_signing:
+        description: >-
+          Build with the shared debug key if the release-key secrets are missing (throwaway test builds only;
+          they cannot be installed over a release-signed APK).
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -23,6 +30,8 @@ jobs:
     env:
       # Read at prebuild (cleartext setting) and when Gradle bundles the JavaScript.
       EXPO_PUBLIC_API_BASE_URL: ${{ inputs.api_base_url }}
+      # A growing versionCode lets each APK install as an update of the previous one.
+      VILLORA_VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,11 +60,41 @@ jobs:
 
       - run: pnpm gen:api-client
 
+      - name: Restore the private release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+          ALLOW_DEBUG: ${{ inputs.allow_debug_signing }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            if [ "$ALLOW_DEBUG" = "true" ]; then
+              echo "::warning::No release key secrets; building a debug-signed APK."
+              exit 0
+            fi
+            echo "::error::Release key secrets are missing. See docs/operations/android-apk.md#release-signing."
+            exit 1
+          fi
+          # Written outside the workspace and deleted when the runner ends; never uploaded.
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/villora-release.jks"
+          {
+            echo "VILLORA_RELEASE_STORE_FILE=$RUNNER_TEMP/villora-release.jks"
+            echo "VILLORA_RELEASE_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "VILLORA_RELEASE_KEY_ALIAS=$KEY_ALIAS"
+            echo "VILLORA_RELEASE_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
       - name: Generate native Android project (CNG)
         run: pnpm --filter @villora/mobile run apk:prebuild
 
       - name: Build release APK
         run: pnpm --filter @villora/mobile run apk:build
+
+      - name: Show the signing certificate (compare between builds; it must not change)
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs apps/mobile/android/app/build/outputs/apk/release/*.apk | grep -E "SHA-256|DN"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

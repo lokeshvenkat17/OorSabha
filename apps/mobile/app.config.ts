@@ -28,7 +28,8 @@ const config: ExpoConfig = {
   icon: './assets/images/icon.png',
   android: {
     package: APPLICATION_ID,
-    versionCode: 1,
+    // Must grow with every APK so Android installs it as an update. CI passes the workflow run number.
+    versionCode: Number(process.env.VILLORA_VERSION_CODE ?? 1),
     // Least privilege: the app needs only INTERNET. These are added by default tooling and are unused.
     // (Debug/development builds still get the overlay permission from React Native's debug manifest.)
     blockedPermissions: [
@@ -65,6 +66,7 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     'expo-secure-store',
+    './plugins/withReleaseSigning',
     ['expo-build-properties', { android: { usesCleartextTraffic: CLEARTEXT_API } }],
     [
       'expo-splash-screen',

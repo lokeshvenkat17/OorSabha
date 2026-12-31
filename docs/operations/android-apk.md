@@ -4,6 +4,8 @@
 
 The Android app has the same screens as the web app: real villages, sign-in, Daily Needs, and the seller and delivery portals. On Android the session refresh key is kept in Expo SecureStore and the access key only in memory (ADR 0008).
 
+For the hosted preview, use `api_base_url=https://<service>.onrender.com` (see [hosted preview](hosted-preview.md)); the steps below are for testing against your own computer.
+
 1. **Run the API where the phone can reach it.** On your computer, on the same Wi-Fi as the phone: `pnpm demo -- --lan`. Find the computer's address with `ipconfig getifaddr en0` (for example `192.168.1.6`). Do this only on a trusted home network.
 2. **Build the APK in GitHub Actions** (free for this public repository): Actions → *Android preview APK (manual)* → *Run workflow*, with `api_base_url` = `http://<computer-ip>:5080`. Or from a terminal: `gh workflow run android-apk.yml -f api_base_url=http://192.168.1.6:5080`.
 3. **Install it.** Download the `villora-preview-apk` artifact (kept 3 days), copy the `.apk` to the phone and open it. Android asks you to allow installs from that source.
@@ -13,6 +15,36 @@ The APK is signed with a debug key, for direct installation by you only. It is n
 
 
 **Status (2026-12-15): the connected preview APK builds in GitHub Actions** (run 49488521480, 96 MB, debug-signed). Its bundle contains the configured API address, the SecureStore session code and the Daily Needs screens, and no fictional villages. **Installing and using it on a phone has not been verified yet.**
+
+## Release signing
+
+Every APK must be signed with the **same private key**, or Android refuses to install it over the previous one. Villora's key lives only on your Mac (and a backup) and in GitHub Actions secrets; it is never committed. The app config plugin `apps/mobile/plugins/withReleaseSigning.js` makes Gradle read it from environment variables, and the workflow fails if the secrets are missing (unless you tick `allow_debug_signing` for a throwaway build).
+
+One-time setup on your Mac. `keytool` comes with a JDK: either Android Studio's bundled one (`"/Applications/Android Studio.app/Contents/jbr/bin/keytool"`) or `brew install --cask temurin@17`.
+
+```sh
+mkdir -p ~/villora-keys && cd ~/villora-keys
+keytool -genkeypair -v -keystore villora-release.jks -alias villora -keyalg RSA -keysize 4096 -validity 10000 \
+  -dname "CN=Villora preview, O=Villora, C=IN"          # you are asked for a keystore and key password
+base64 -i villora-release.jks -o villora-release.jks.b64
+gh secret set ANDROID_RELEASE_KEYSTORE_BASE64 -R lokeshvenkat17/Villora < villora-release.jks.b64
+gh secret set ANDROID_RELEASE_STORE_PASSWORD -R lokeshvenkat17/Villora   # prompts; type the keystore password
+gh secret set ANDROID_RELEASE_KEY_PASSWORD   -R lokeshvenkat17/Villora   # prompts; type the key password
+gh secret set ANDROID_RELEASE_KEY_ALIAS      -R lokeshvenkat17/Villora --body villora
+rm villora-release.jks.b64
+```
+
+Back up `villora-release.jks` and both passwords somewhere safe outside the repository (for example a password manager). If the key is lost, every phone must uninstall Villora before installing a build signed with a new key.
+
+Each workflow run sets `versionCode` to the run number, so a newer APK always installs as an update, and prints the signing certificate's SHA-256: it must be the same in every build.
+
+## Install on your phone
+
+1. Actions → *Android preview APK (manual)* → the successful run → download `villora-preview-apk` (kept 3 days) and unzip it.
+2. Copy `app-release.apk` to the phone (USB, Google Drive or email to yourself) and open it. Allow "Install unknown apps" for the app you opened it with when Android asks.
+3. **First release-signed install only:** if an older Villora APK (debug-signed) is installed, uninstall it first.
+4. Open Villora, choose a mandal and village, then *More → Sign in* with your preview number and code.
+5. Record the evidence separately, as the [cross-platform rules](../../.kiro/steering/cross-platform.md) require: built (run ID, versionCode, certificate SHA-256), installed (phone model, Android version), and tested on the device (which flows, against which URL).
 
 ## What has and has not been verified
 
