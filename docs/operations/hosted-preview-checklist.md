@@ -1,6 +1,6 @@
 # OorSabha closed preview: sequential owner checklist
 
-**All manual items pending. No deployment, build, installation or device test is attested here.** Work top to bottom using [the manual](hosted-preview.md). At a failed gate stop, record the redacted outcome, correct it and repeat. In a private release record add UTC date, operator alias and evidence for each completion. Never put phone/code pairs, DB strings, tokens, keystore material/passwords, full logs, personal order details or screenshots of secret settings here.
+**Cloud setup, signing, installation and all hosted manual steps remain pending. Repository rename/ID and canonical remote verified; no repeat rename required. No deployment, build, installation or device test is attested here.** Work top to bottom using [the manual](hosted-preview.md). At a failed gate stop, record the redacted outcome, correct it and repeat. In a private release record add UTC date, operator alias and evidence for each completion. Never put phone/code pairs, DB strings, tokens, keystore material/passwords, full logs, personal order details or screenshots of secret settings here.
 
 | Status | Step | Dependency | Responsible | Gate / evidence to retain |
 |---|---|---|---|---|

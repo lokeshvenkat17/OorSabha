@@ -29,10 +29,10 @@ mkdir -p ~/oorsabha-keys && cd ~/oorsabha-keys
 keytool -genkeypair -v -keystore oorsabha-release.jks -alias oorsabha -keyalg RSA -keysize 4096 -validity 10000 \
   -dname "CN=OorSabha preview, O=OorSabha, C=IN"          # you are asked for a keystore and key password
 base64 -i oorsabha-release.jks -o oorsabha-release.jks.b64
-gh secret set ANDROID_RELEASE_KEYSTORE_BASE64 -R lokeshvenkat17/Villora < oorsabha-release.jks.b64
-gh secret set ANDROID_RELEASE_STORE_PASSWORD -R lokeshvenkat17/Villora   # prompts; type the keystore password
-gh secret set ANDROID_RELEASE_KEY_PASSWORD   -R lokeshvenkat17/Villora   # prompts; type the key password
-gh secret set ANDROID_RELEASE_KEY_ALIAS      -R lokeshvenkat17/Villora --body oorsabha
+gh secret set ANDROID_RELEASE_KEYSTORE_BASE64 -R lokeshvenkat17/OorSabha < oorsabha-release.jks.b64
+gh secret set ANDROID_RELEASE_STORE_PASSWORD -R lokeshvenkat17/OorSabha   # prompts; type the keystore password
+gh secret set ANDROID_RELEASE_KEY_PASSWORD   -R lokeshvenkat17/OorSabha   # prompts; type the key password
+gh secret set ANDROID_RELEASE_KEY_ALIAS      -R lokeshvenkat17/OorSabha --body oorsabha
 rm oorsabha-release.jks.b64
 ```
 

@@ -44,8 +44,8 @@ export PATH=$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools
 ## 2. Clone and install
 
 ```sh
-git clone https://github.com/lokeshvenkat17/Villora.git
-cd Villora
+git clone https://github.com/lokeshvenkat17/OorSabha.git
+cd OorSabha
 dotnet tool restore                 # installs the pinned dotnet-ef into this repo only
 pnpm install --frozen-lockfile      # installs exactly what pnpm-lock.yaml records (verified)
 ```

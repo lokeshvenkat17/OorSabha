@@ -1,5 +1,7 @@
 # OorSabha brand inventory and compatibility decisions
 
+**Verified 1 January 2027 IST:** owner renamed the same repository, ID `1441131993`, to [`lokeshvenkat17/OorSabha`](https://github.com/lokeshvenkat17/OorSabha). Origin now uses the canonical URL; personal fetch and push access confirmed, 13 branches, 12 open PRs and all three workflows visible. The pre-rename findings and steps below are historical, not pending actions.
+
 Product Owner decision, 31 December 2026: **OorSabha** replaces Villora in display text, in both languages. Use temporary neutral artwork only. This inventory records the pre-rename baseline, not current line numbers. The repository rename remains unauthorized. The later Android-only decision below supersedes the original package hold.
 
 | Classification | Disposition in this release |

@@ -1,5 +1,7 @@
 # Repository rename preflight · 31 December 2026, 20:21 UTC
 
+**Verified 1 January 2027 IST:** owner renamed the same repository, ID `1441131993`, to [`lokeshvenkat17/OorSabha`](https://github.com/lokeshvenkat17/OorSabha). Origin now uses the canonical URL; personal fetch and push access confirmed, 13 branches, 12 open PRs and all three workflows visible. The pre-rename findings and steps below are historical, not pending actions.
+
 **Hold for owner verification. External integration absence cannot be confirmed.** This was a read-only GitHub inspection using only the active personal account `lokeshvenkat17`. No rename, account switch, settings change, workflow dispatch or deployment.
 
 | Check | Observed |

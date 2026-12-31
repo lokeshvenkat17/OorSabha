@@ -13,7 +13,7 @@ One public HTTPS origin serves the resident web app at `/`, the static operation
 | [Neon pricing](https://neon.com/pricing), [project creation and version availability](https://neon.com/docs/reference/api/projects/create-project), [regions](https://neon.com/docs/introduction/regions/) | Free organization, no card: 100 CU-hours/project/month (compute size × active hours), 1 GB database/project, 5 GB public transfer/project/month. Compute sleeps after 5 minutes idle. PG19 is region-dependent; require **19 + AWS Singapore** in the same creation form. | Stop before the limit or if this combination is missing; do not choose PG18, another region or paid compute. Storage is not a monthly reset. Remain text-only; a storage allowance does not authorize uploads. |
 | [Render Free](https://render.com/docs/free), [regions](https://render.com/docs/regions), [Blueprint reference](https://render.com/docs/blueprint-spec) | One Free Docker web service in Singapore. Workspace shares 750 free running hours/calendar month. Sleeps after 15 minutes idle; allow about a minute to wake. Disk is ephemeral. Builds and outbound traffic consume separate included allowances. | No payment method or overages. Without a card, exhausted bandwidth/hours can suspend services; exhausted build minutes block new builds. Wait or pause. No keep-alive pings, paid disk, second service or Render Postgres (Free DB expires after 30 days). |
 
-Provider information above is paraphrased. Confirm the owner’s personal GitHub account `lokeshvenkat17`, repo `lokeshvenkat17/Villora`, approved commit and successful CI (including image build and secret scan). The release assumes Render service `oorsabha-preview` and Actions artifact `oorsabha-preview-apk`. If the selected commit still declares older names in `render.yaml` or `.github/workflows/android-apk.yml`, **stop before applying or dispatching**; do not create a second service or silently select a different artifact. Other technical names, including `Villora`, stay unchanged.
+Provider information above is paraphrased. Confirm the owner’s personal GitHub account `lokeshvenkat17`, repo `lokeshvenkat17/OorSabha`, approved commit and successful CI (including image build and secret scan). The release assumes Render service `oorsabha-preview` and Actions artifact `oorsabha-preview-apk`. If the selected commit still declares older names in `render.yaml` or `.github/workflows/android-apk.yml`, **stop before applying or dispatching**; do not create a second service or silently select a different artifact. Other technical names, including `Villora`, stay unchanged.
 
 ## B. Prepare the Mac
 
@@ -109,7 +109,7 @@ Unset the variables even if skipping partners or if a command fails. Match each 
 
 ## F. Deploy one Render Free service
 
-On render.com use the owner’s personal no-card workspace, connect GitHub for **only** `lokeshvenkat17/Villora`. New → Blueprint → approved `main` and root `render.yaml`. Inspect the proposed change before applying: exactly one `oorsabha-preview`, Free, Docker, Singapore, root `Dockerfile`, health path `/api/v1/health/live`, manual deploy. No DB, cron, worker, disk or domain purchase. If already managed, inspect the existing Blueprint rather than creating another. The image serves `/app/webapp` and API on port 10000; do not override Docker startup or set a public browser API secret.
+On render.com use the owner’s personal no-card workspace, connect GitHub for **only** `lokeshvenkat17/OorSabha`. New → Blueprint → approved `main` and root `render.yaml`. Inspect the proposed change before applying: exactly one `oorsabha-preview`, Free, Docker, Singapore, root `Dockerfile`, health path `/api/v1/health/live`, manual deploy. No DB, cron, worker, disk or domain purchase. If already managed, inspect the existing Blueprint rather than creating another. The image serves `/app/webapp` and API on port 10000; do not override Docker startup or set a public browser API secret.
 
 | Render environment key (exact) | Source |
 |---|---|
@@ -151,7 +151,7 @@ mkdir -p "$HOME/oorsabha-keys"
 Use password prompts; back up keystore, alias and passwords outside the repo, encrypted and recoverable. Record the expected public certificate SHA-256 using `keytool -list -v -keystore "$KEY" -alias oorsabha`. Use the same key for updates. Populate repository Actions secrets directly (macOS `base64 -i`, no plaintext/base64 file):
 
 ```zsh
-REPO=lokeshvenkat17/Villora
+REPO=lokeshvenkat17/OorSabha
 base64 -i "$KEY" | gh secret set ANDROID_RELEASE_KEYSTORE_BASE64 -R "$REPO"
 gh secret set ANDROID_RELEASE_STORE_PASSWORD -R "$REPO"
 gh secret set ANDROID_RELEASE_KEY_PASSWORD -R "$REPO"
