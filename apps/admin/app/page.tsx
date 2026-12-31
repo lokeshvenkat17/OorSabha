@@ -2,7 +2,9 @@
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { copy } from './copy';
-import { checkAccess, sessionClient } from './session';
+import { Assignments, type SavedAttempt } from './assignments';
+import { managementCopy } from './management-copy';
+import { checkAccess, sessionClient, staffPostOptions } from './session';
 
 function Portal() {
   const [lang, setLang] = useState<keyof typeof copy>('en');
@@ -14,6 +16,8 @@ function Portal() {
   const [challenge, setChallenge] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<'refused' | 'unavailable' | null>(null);
+  const [freshUntil, setFreshUntil] = useState(0);
+  const [saved, save] = useState<SavedAttempt | null>(null);
   const pending = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const nameField = useRef<HTMLInputElement>(null);
@@ -26,7 +30,7 @@ function Portal() {
     refetchInterval: (query) => (query.state.data?.kind === 'staff' ? 60_000 : false),
   });
   const session = access.isError ? undefined : access.data;
-  const formOpen = challenge && !!session && session.kind !== 'staff';
+  const formOpen = challenge && !!session;
   useEffect(() => {
     if (formOpen) nameField.current?.focus();
   }, [formOpen]);
@@ -50,20 +54,13 @@ function Portal() {
     setNotice(null);
     try {
       const api = sessionClient();
-      const options = async () => {
-        const { data } = await api.GET('/api/v1/auth/csrf', { signal: AbortSignal.timeout(15000) });
-        if (!data?.csrfToken) throw new Error('csrf_unavailable');
-        return {
-          headers: { 'X-CSRF-Token': data.csrfToken, 'X-Staff-Request': '1' },
-          signal: AbortSignal.timeout(15000),
-        };
-      };
+      const started = Date.now();
       let response: Response;
       if (event) {
         const fields = new FormData(event.currentTarget);
         event.currentTarget.reset();
         ({ response } = await api.POST('/api/v1/admin/login', {
-          ...(await options()),
+          ...(await staffPostOptions(api)),
           body: {
             name: String(fields.get('name')),
             password: String(fields.get('password')),
@@ -71,10 +68,13 @@ function Portal() {
           },
         }));
       } else {
-        ({ response } = await api.POST('/api/v1/admin/logout', await options()));
+        ({ response } = await api.POST('/api/v1/admin/logout', await staffPostOptions(api)));
       }
-      if (response.status === 204 || (!event && response.status === 401)) closeChallenge();
-      else setNotice(response.status >= 500 ? 'unavailable' : 'refused');
+      if (response.status === 204 || (!event && response.status === 401)) {
+        if (!event) save(null);
+        setFreshUntil(event ? started + 300_000 : 0);
+        closeChallenge();
+      } else setNotice(response.status >= 500 ? 'unavailable' : 'refused');
     } catch {
       setNotice('unavailable');
     } finally {
@@ -123,6 +123,11 @@ function Portal() {
           )}
         </p>
         {notice && !access.isError && <p role="alert">{t[notice]}</p>}
+        {session?.kind === 'staff' && !formOpen && (
+          <button onClick={() => setChallenge(true)} disabled={busy}>
+            {managementCopy[lang].reauth}
+          </button>
+        )}
         {formOpen ? (
           <form method="post" autoComplete="off" onSubmit={write}>
             <p>{t.challenge}</p>
@@ -192,6 +197,24 @@ function Portal() {
           {t.retry}
         </button>
       </section>
+      {session?.kind === 'staff' && (
+        <Assignments
+          key={session.name}
+          lang={lang}
+          saved={saved?.actor === session.name ? saved : null}
+          remember={(v) => save(v ? { actor: session.name, ...v } : null)}
+          freshUntil={freshUntil}
+          blocked={busy || formOpen}
+          reauth={() => {
+            setFreshUntil(0);
+            setChallenge(true);
+            window.scrollTo(0, 0);
+          }}
+          checkSession={() => {
+            void access.refetch();
+          }}
+        />
+      )}
       {/* Separate Expo export, outside the Next base path. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/">{t.back}</a>

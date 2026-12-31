@@ -87,3 +87,23 @@ a {
   color: #176b45;
   margin-top: 0.75rem;
 }
+section + section {
+  margin-top: 1rem;
+}
+fieldset {
+  min-inline-size: 0;
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border: 1px solid #b2c5b6;
+}
+fieldset > label,
+fieldset label > select {
+  display: block;
+  margin-block: 0.5rem;
+}
+legend {
+  font-weight: 650;
+}
+li {
+  margin-block: 0.65rem;
+}

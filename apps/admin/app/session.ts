@@ -24,3 +24,12 @@ export async function checkAccess({ signal }: { signal: AbortSignal }) {
   if (resident.response.ok && resident.data) return { kind: 'resident' } as const;
   throw new Error('access_unconfirmed');
 }
+
+export async function staffPostOptions(api: ReturnType<typeof sessionClient>) {
+  const { data } = await api.GET('/api/v1/auth/csrf', { signal: AbortSignal.timeout(15000) });
+  if (!data?.csrfToken) throw new Error('csrf_unavailable');
+  return {
+    headers: { 'X-CSRF-Token': data.csrfToken, 'X-Staff-Request': '1' },
+    signal: AbortSignal.timeout(15000),
+  };
+}
