@@ -215,6 +215,102 @@ namespace Villora.Api.Persistence.Migrations
                     b.ToTable("village_staff", "administration");
                 });
 
+            modelBuilder.Entity("Villora.Modules.Announcements.Announcement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("EffectiveAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<string>("OriginalDigest")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("VillageId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId", "RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("AuthorId", "VillageId");
+
+                    b.HasIndex("VillageId", "AuthorId", "CreatedAt", "Id");
+
+                    b.HasIndex("VillageId", "Status", "CreatedAt", "Id");
+
+                    b.ToTable("submissions", "announcements", t =>
+                        {
+                            t.HasCheckConstraint("ck_announcement_state", "\"Status\" IN ('draft','submitted','approved','rejected','published','cancelled','archived') AND \"Version\" > 0");
+
+                            t.HasCheckConstraint("ck_announcement_window", "\"ExpiresAt\" IS NULL OR \"EffectiveAt\" IS NULL OR \"ExpiresAt\" > \"EffectiveAt\"");
+                        });
+                });
+
+            modelBuilder.Entity("Villora.Modules.Announcements.AnnouncementRelease", b =>
+                {
+                    b.Property<Guid>("AnnouncementId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PublisherId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("AnnouncementId");
+
+                    b.HasIndex("PublisherId");
+
+                    b.HasIndex("PublishedAt", "AnnouncementId");
+
+                    b.ToTable("releases", "announcements");
+                });
+
             modelBuilder.Entity("Villora.Modules.Audit.Domain.SecurityEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1739,6 +1835,30 @@ namespace Villora.Api.Persistence.Migrations
                     b.HasOne("Villora.Modules.Identity.Domain.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Villora.Modules.Announcements.Announcement", b =>
+                {
+                    b.HasOne("Villora.Modules.Community.Domain.ResidentRelationship", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId", "VillageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Villora.Modules.Announcements.AnnouncementRelease", b =>
+                {
+                    b.HasOne("Villora.Modules.Announcements.Announcement", null)
+                        .WithOne()
+                        .HasForeignKey("Villora.Modules.Announcements.AnnouncementRelease", "AnnouncementId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Villora.Modules.Identity.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("PublisherId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

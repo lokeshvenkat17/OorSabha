@@ -52,6 +52,7 @@ builder.Services.AddSingleton<PageCursors>();
 builder.Services.AddGeographyPublication();
 builder.Services.AddVillageSelection();
 builder.Services.AddScoped<TextAccess>();
+builder.Services.AddScoped<Villora.Api.Announcements.AnnouncementService>();
 builder.Services.AddScoped<TextParticipation>();
 builder.Services.AddVilloraIdentity();
 builder.Services.AddScoped<VillageStaffScope>();

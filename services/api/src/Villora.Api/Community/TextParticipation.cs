@@ -35,7 +35,7 @@ internal sealed partial class TextParticipation(VilloraDbContext db, TextAccess 
     [System.Text.RegularExpressions.GeneratedRegex(@"[\w.+-]+@[\w.-]+|(?:\+?\p{Nd}[ ().-]*){10,}", System.Text.RegularExpressions.RegexOptions.NonBacktracking)]
     private static partial System.Text.RegularExpressions.Regex ContactDetails();
 
-    private static string? Plain(string? raw, int max)
+    internal static string? Plain(string? raw, int max)
     {
         if (raw is null || raw.Length > max || raw.Any(c => char.IsControl(c) && c != '\n'))
         {

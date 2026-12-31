@@ -43,6 +43,7 @@ internal static class StaffEndpoints
         group.MapCommunityLifecycle();
         group.MapVillageWorkspace(v1);
         group.MapTextModeration();
+        Villora.Api.Announcements.AnnouncementEndpoints.MapAnnouncements(group, v1);
         group.MapContacts(v1);
         static async Task<IResult> Login(StaffLogin input, StaffAccess staff, HttpContext http, bool village, CancellationToken ct)
         {

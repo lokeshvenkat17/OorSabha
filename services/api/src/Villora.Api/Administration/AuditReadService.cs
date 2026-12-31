@@ -65,6 +65,7 @@ internal static class AuditReadService
         var villageEvents = all.Where(e => e.ActorKind == "village-staff" && e.TargetId != null &&
             (e.Action == "village-description.update" && e.TargetType == "village-description" && Regex.IsMatch(e.TargetId, description) ||
              (e.Action == "moderation.remove" || e.Action == "moderation.dismiss") && e.TargetType == "community-report" && Regex.IsMatch(e.TargetId, root + "[0-9a-f]{32}/[0-9a-f]{32}$") ||
+             (e.Action == "announcement.approve" || e.Action == "announcement.reject" || e.Action == "announcement.publish" || e.Action == "announcement.archive") && e.TargetType == "announcement" && Regex.IsMatch(e.TargetId, root + "[0-9a-f]{32}$") ||
              (e.Action == "directory.draft" || e.Action == "directory.review" || e.Action == "directory.publish" || e.Action == "directory.withdraw") && e.TargetType == "office-contact" && Regex.IsMatch(e.TargetId, contact)));
         if (village.HasValue)
         {

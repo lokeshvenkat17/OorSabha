@@ -26,6 +26,8 @@ public sealed class VilloraDbContext(DbContextOptions<VilloraDbContext> options)
         modelBuilder.Entity<Villora.Modules.Directory.ContactRevision>().HasOne<RevenueVillage>().WithMany().HasForeignKey(x => x.VillageId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<Acknowledgement>().HasOne<User>().WithMany().HasForeignKey(x => x.UserId);
         modelBuilder.Entity<ParticipationWindow>().HasOne<User>().WithMany().HasForeignKey(x => x.UserId);
+        modelBuilder.Entity<Villora.Modules.Announcements.Announcement>().HasOne<ResidentRelationship>().WithMany().HasForeignKey(x => new { x.AuthorId, x.VillageId }).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Villora.Modules.Announcements.AnnouncementRelease>().HasOne<User>().WithMany().HasForeignKey(x => x.PublisherId).OnDelete(DeleteBehavior.Restrict);
         var report = modelBuilder.Entity<TextReport>();
         report.ToTable("text_reports", "moderation");
         report.HasKey(x => x.Id);
