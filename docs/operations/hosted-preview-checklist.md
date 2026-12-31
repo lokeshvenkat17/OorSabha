@@ -45,3 +45,5 @@ For each cell record EN and TE result, client/device, date and redacted evidence
 | Built | Actions run ID / SHA / versionCode / certificate SHA-256 / actual HTTPS origin |
 | Installed | Model / Android version / installed versionCode / launch result |
 | Tested on device | Device alias / HTTPS backend / date / EN + TE matrix results / unresolved defects |
+
+**Optional staff gate — Pending (owner and named operator; after HTTPS and controlled migrations):** verify key custody, private file permissions and backup; authorize the first individual out of band; bootstrap and confirm exactly once using the [staff guide](../../services/api/STAFF-ACCESS.md). Record only approval ticket, timestamp and redacted outcome. Staff access is not required for ordinary resident or Daily Needs tests.

@@ -1,73 +1,208 @@
 'use client';
-
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { createOorSabhaClient } from '@villora/api-client';
-import { useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { copy } from './copy';
+import { checkAccess, sessionClient } from './session';
 
-// The static page is public. Only inspect the caller's own session; never infer a staff assignment from it.
-async function checkResidentSession({ signal }: { signal: AbortSignal }) {
-  const api = createOorSabhaClient({
-    baseUrl: window.location.origin,
-    credentials: 'same-origin',
-    cache: 'no-store',
-  });
-  const { data, response } = await api.GET('/api/v1/me', {
-    signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
-  });
-  if (response.status === 401) return 'no-access-session';
-  if (!data) throw new Error('session_unavailable');
-  return 'resident-session';
-}
-
-function SessionStatus() {
-  const status = useQuery({
-    queryKey: ['operations', 'own-session-status'],
-    queryFn: checkResidentSession,
+function Portal() {
+  const [lang, setLang] = useState<keyof typeof copy>('en');
+  const t = copy[lang];
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t.title;
+  }, [lang, t]);
+  const [challenge, setChallenge] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<'refused' | 'unavailable' | null>(null);
+  const pending = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const nameField = useRef<HTMLInputElement>(null);
+  const access = useQuery({
+    queryKey: ['staff-access'],
+    queryFn: checkAccess,
     retry: false,
     gcTime: 0,
+    networkMode: 'always',
+    refetchInterval: (query) => (query.state.data?.kind === 'staff' ? 60_000 : false),
   });
+  const session = access.isError ? undefined : access.data;
+  const formOpen = challenge && !!session && session.kind !== 'staff';
+  useEffect(() => {
+    if (formOpen) nameField.current?.focus();
+  }, [formOpen]);
+  useEffect(() => {
+    if (busy || !notice) return;
+    if (formOpen) nameField.current?.focus();
+    else heading.current?.focus();
+  }, [busy, notice, formOpen]);
+  function closeChallenge() {
+    setChallenge(false);
+    setNotice(null);
+    heading.current?.focus();
+  }
+
+  // Keep the factors in uncontrolled fields only. Never pass them through a TanStack mutation cache.
+  async function write(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault();
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const api = sessionClient();
+      const options = async () => {
+        const { data } = await api.GET('/api/v1/auth/csrf', { signal: AbortSignal.timeout(15000) });
+        if (!data?.csrfToken) throw new Error('csrf_unavailable');
+        return {
+          headers: { 'X-CSRF-Token': data.csrfToken, 'X-Staff-Request': '1' },
+          signal: AbortSignal.timeout(15000),
+        };
+      };
+      let response: Response;
+      if (event) {
+        const fields = new FormData(event.currentTarget);
+        event.currentTarget.reset();
+        ({ response } = await api.POST('/api/v1/admin/login', {
+          ...(await options()),
+          body: {
+            name: String(fields.get('name')),
+            password: String(fields.get('password')),
+            code: String(fields.get('code')),
+          },
+        }));
+      } else {
+        ({ response } = await api.POST('/api/v1/admin/logout', await options()));
+      }
+      if (response.status === 204 || (!event && response.status === 401)) closeChallenge();
+      else setNotice(response.status >= 500 ? 'unavailable' : 'refused');
+    } catch {
+      setNotice('unavailable');
+    } finally {
+      // Even a lost response may have set or revoked the session. Never infer it from the POST.
+      await access.refetch();
+      pending.current = false;
+      setBusy(false);
+    }
+  }
   return (
-    <section aria-labelledby="session-heading">
-      <h2 id="session-heading">Access check</h2>
-      <p role="status" aria-live="polite">
-        {status.isPaused
-          ? 'Offline. Reconnect and check again.'
-          : status.isFetching
-            ? 'Checking this browser’s session…'
-            : status.isError
-              ? 'The API did not respond. Wait for the preview to wake, then try again.'
-              : status.data === 'resident-session'
-                ? 'Resident session confirmed. This does not grant administrative access.'
-                : 'No current resident access session was confirmed.'}
-      </p>
-      <button
-        type="button"
-        style={{ minHeight: 44, paddingInline: 16 }}
-        disabled={status.isFetching}
-        onClick={() => void status.refetch()}
-      >
-        Check again
-      </button>
-    </section>
+    <main>
+      <header>
+        <p className="preview">{t.preview}</p>
+        <label className="language">
+          {t.language}
+          <select value={lang} onChange={(e) => setLang(e.target.value === 'te' ? 'te' : 'en')}>
+            <option lang="en" value="en">
+              English
+            </option>
+            <option lang="te" value="te">
+              తెలుగు
+            </option>
+          </select>
+        </label>
+      </header>
+      <h1>{t.title}</h1>
+      <section aria-labelledby="access">
+        <h2 tabIndex={-1} ref={heading} id="access">
+          {t.access}
+        </h2>
+        <p role="status">
+          {busy ? (
+            t.busy
+          ) : access.isError ? (
+            t.unavailable
+          ) : !session ? (
+            t.checking
+          ) : session.kind === 'staff' ? (
+            <>
+              {t.authorized}
+              <br />
+              {t.signedIn}: <strong>{session.name}</strong>
+            </>
+          ) : (
+            t[session.kind]
+          )}
+        </p>
+        {notice && !access.isError && <p role="alert">{t[notice]}</p>}
+        {formOpen ? (
+          <form method="post" autoComplete="off" onSubmit={write}>
+            <p>{t.challenge}</p>
+            <label>
+              {t.name}
+              <input
+                ref={nameField}
+                name="name"
+                disabled={busy}
+                autoCapitalize="none"
+                spellCheck={false}
+                maxLength={64}
+                required
+              />
+            </label>
+            <label>
+              {t.password}
+              <input name="password" disabled={busy} type="password" maxLength={128} required />
+            </label>
+            <label>
+              {t.code}
+              <input
+                name="code"
+                disabled={busy}
+                type="password"
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                required
+              />
+            </label>
+            <div className="buttons">
+              <button disabled={busy} type="submit">
+                {t.submit}
+              </button>
+              <button disabled={busy} type="button" onClick={closeChallenge}>
+                {t.cancel}
+              </button>
+            </div>
+          </form>
+        ) : (
+          session &&
+          (session.kind === 'staff' ? (
+            <button disabled={busy} onClick={() => void write()}>
+              {t.logout}
+            </button>
+          ) : (
+            <button
+              disabled={busy}
+              onClick={() => {
+                setNotice(null);
+                setChallenge(true);
+              }}
+            >
+              {t.login}
+            </button>
+          ))
+        )}
+        <button
+          className="secondary"
+          disabled={busy || access.isFetching}
+          onClick={() => {
+            setNotice(null);
+            void access.refetch();
+          }}
+        >
+          {t.retry}
+        </button>
+      </section>
+      {/* Separate Expo export, outside the Next base path. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a href="/">{t.back}</a>
+    </main>
   );
 }
-
 export default function OperationsEntry() {
   const [client] = useState(() => new QueryClient());
   return (
-    <main style={{ padding: 24, maxWidth: 640, margin: '0 auto' }}>
-      <p>Closed preview</p>
-      <h1>OorSabha operations</h1>
-      <QueryClientProvider client={client}>
-        <SessionStatus />
-      </QueryClientProvider>
-      <p>
-        Staff enrollment and assignment management are not enabled. This page cannot grant roles or
-        read private village or business records.
-      </p>
-      {/* Full navigation is required: the resident app is a separate Expo export outside the Next basePath. */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a href="/">Return to the resident app</a>
-    </main>
+    <QueryClientProvider client={client}>
+      <Portal />
+    </QueryClientProvider>
   );
 }
