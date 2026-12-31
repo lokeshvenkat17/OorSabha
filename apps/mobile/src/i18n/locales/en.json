@@ -474,5 +474,51 @@
     "taken": "Another partner already took this delivery.",
     "from": "From {{shop}}",
     "addressAfterClaim": "The address appears after you take the delivery."
+  },
+  "notice": {
+    "stale": "Refresh to see current announcements.",
+    "post": "Post",
+    "announcement": "Announcement",
+    "review": "Posts appear immediately. Announcements stay private until a Village Admin reviews, approves and then publishes them.",
+    "new": "New private draft",
+    "edit": "Edit draft",
+    "save": "Save private draft",
+    "submit": "Submit for review",
+    "cancel": "Cancel submission",
+    "cancelPrompt": "Cancel this announcement? You cannot submit it again.",
+    "confirmCancel": "Confirm cancellation",
+    "history": "My announcements in this village",
+    "noHistory": "You have no announcements in this village yet.",
+    "language": "Announcement language",
+    "title": "Title (up to 160 characters)",
+    "body": "Announcement text (up to 2,000 characters)",
+    "start": "Show from (optional, IST: YYYY-MM-DD HH:MM)",
+    "end": "Expires at (optional, IST: YYYY-MM-DD HH:MM)",
+    "invalidWindow": "Check the date and time. Expiry must be in the future and after the start.",
+    "updated": "Saved. Your announcement history is up to date.",
+    "conflict": "The announcement has changed or this action is no longer available. Check its current status.",
+    "source": "Submitted by a community member",
+    "starts": "Effective from {{date}}",
+    "reason": "Reason: {{reason}}",
+    "unavailable": "This announcement or submission history is unavailable.",
+    "previous": "Previous page",
+    "next": "Next page",
+    "first": "First page",
+    "refresh": "Refresh announcements",
+    "status": {
+      "draft": "Private draft",
+      "submitted": "Submitted for review",
+      "approved": "Approved · not yet published",
+      "rejected": "Returned for changes",
+      "cancelled": "Cancelled",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "reasons": {
+      "inaccurate": "Inaccurate information",
+      "unclear": "Unclear information",
+      "out-of-scope": "Outside the scope of village announcements",
+      "private-information": "Contains private information"
+    }
   }
 }

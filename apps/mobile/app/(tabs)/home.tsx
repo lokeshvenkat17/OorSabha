@@ -1,7 +1,7 @@
 import { useRouter, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { AnnouncementCard } from '../../src/components/AnnouncementCard';
+import { PublishedNotices } from '../../src/components/PublishedNotices';
 import { AppText } from '../../src/components/AppText';
 import { Button } from '../../src/components/Button';
 import { EventCard } from '../../src/components/EventCard';
@@ -10,7 +10,6 @@ import { Screen, TwoColumn } from '../../src/components/Layout';
 import { EmptyState, SectionHeader } from '../../src/components/Sections';
 import { Touchable } from '../../src/components/Touchable';
 import { useContent } from '../../src/data/ContentProvider';
-import { isActive } from '../../src/data/source';
 import { useLocalizer } from '../../src/i18n/useLang';
 import { useSelectedVillage } from '../../src/state/useSelectedVillage';
 import { useBreakpoint } from '../../src/theme/breakpoints';
@@ -53,7 +52,6 @@ const TILES: Tile[] = [
   { key: 'orders', icon: 'receipt', href: '/orders', fg: colors.infoText, bg: colors.infoSoft },
 ];
 
-const MAX_NOTICES = 3;
 const MAX_EVENTS = 3;
 
 /**
@@ -73,10 +71,6 @@ export default function HomeScreen() {
   const hierarchy = [village.subdistrict, village.district]
     .map((p) => localize(p).text)
     .join(' · ');
-  const notices = content
-    .announcements(village.id)
-    .filter((a) => isActive(a, content.now))
-    .slice(0, MAX_NOTICES);
   const events = content.events(village.id).slice(0, MAX_EVENTS);
   // Three per row on phones so long labels (and Telugu) wrap instead of being cut off.
   const columns = bp === 'compact' ? 3 : 7;
@@ -154,11 +148,7 @@ export default function HomeScreen() {
               actionLabel={t('home.seeAll')}
               onAction={() => router.push('/announcements')}
             />
-            {notices.length === 0 ? (
-              <EmptyState icon="megaphone-outline" message={t('home.noAnnouncements')} />
-            ) : (
-              notices.map((a) => <AnnouncementCard key={a.id} announcement={a} />)
-            )}
+            <PublishedNotices village={village.id} highlights />
           </View>
         }
         side={

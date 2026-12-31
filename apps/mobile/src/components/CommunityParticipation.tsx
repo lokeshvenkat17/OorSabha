@@ -14,6 +14,7 @@ import { Button } from './Button';
 import { Card } from './Card';
 import { BodyForm, failureKey, ReportForm, Status, useTextWrite } from './CommunityWrite';
 import { Row, Screen } from './Layout';
+import { MyNotices } from './MyNotices';
 import { EmptyState, PageHeader } from './Sections';
 
 function Entry({ scope, item, parent }: { scope: Scope; item: TextItem; parent?: string }) {
@@ -211,6 +212,27 @@ export function TextPage({
     </View>
   );
 }
+function CreateChoice({ scope }: { scope: Scope }) {
+  const { t } = useTranslation();
+  const [kind, setKind] = useState<'post' | 'announcement'>('post');
+  return (
+    <>
+      <Row>
+        {(['post', 'announcement'] as const).map((k) => (
+          <Button
+            key={k}
+            selected={kind === k}
+            variant={kind === k ? 'primary' : 'secondary'}
+            label={t(`notice.${k}`)}
+            onPress={() => setKind(k)}
+          />
+        ))}
+      </Row>
+      <AppText>{t('notice.review')}</AppText>
+      {kind === 'post' ? <TextPage scope={scope} compose /> : <MyNotices scope={scope} />}
+    </>
+  );
+}
 export function CommunityParticipation({ compose = false }: { compose?: boolean }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -234,7 +256,11 @@ export function CommunityParticipation({ compose = false }: { compose?: boolean 
       ) : ctx.loading ? (
         <Status message={t('common.loading')} />
       ) : s ? (
-        <TextPage key={JSON.stringify(textKey(s))} scope={s} compose={compose} />
+        compose ? (
+          <CreateChoice key={JSON.stringify(textKey(s))} scope={s} />
+        ) : (
+          <TextPage key={JSON.stringify(textKey(s))} scope={s} />
+        )
       ) : (
         <Card>
           <Status message={t(ctx.actor ? 'participation.choose' : 'participation.signIn')} />
