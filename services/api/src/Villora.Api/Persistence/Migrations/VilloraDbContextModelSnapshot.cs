@@ -134,6 +134,63 @@ namespace Villora.Api.Persistence.Migrations
                     b.ToTable("village_admin_changes", "administration");
                 });
 
+            modelBuilder.Entity("Villora.Modules.Administration.Domain.VillageStaff", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("AuthenticatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("ConfirmBy")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Confirmed")
+                        .HasColumnType("boolean");
+
+                    b.Property<long>("LastStep")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("Revoked")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("SessionDigest")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset?>("SessionEnd")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("WindowEnd")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("WrappedSeed")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("SessionDigest")
+                        .IsUnique();
+
+                    b.ToTable("village_staff", "administration");
+                });
+
             modelBuilder.Entity("Villora.Modules.Audit.Domain.SecurityEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -576,6 +633,24 @@ namespace Villora.Api.Persistence.Migrations
                     b.HasIndex("VillageId");
 
                     b.ToTable("residents", "community");
+                });
+
+            modelBuilder.Entity("Villora.Modules.Community.Domain.VillageDescription", b =>
+                {
+                    b.Property<Guid>("VillageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("VillageId");
+
+                    b.ToTable("village_descriptions", "community");
                 });
 
             modelBuilder.Entity("Villora.Modules.Community.Domain.VillagePreference", b =>
@@ -1420,6 +1495,15 @@ namespace Villora.Api.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Villora.Modules.Administration.Domain.VillageStaff", b =>
+                {
+                    b.HasOne("Villora.Modules.Identity.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Villora.Modules.Commerce.Domain.Order", b =>
                 {
                     b.HasOne("Villora.Modules.Commerce.Domain.DeliveryAgent", null)
@@ -1475,6 +1559,15 @@ namespace Villora.Api.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Villora.Modules.Geography.Domain.RevenueVillage", null)
+                        .WithMany()
+                        .HasForeignKey("VillageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Villora.Modules.Community.Domain.VillageDescription", b =>
+                {
                     b.HasOne("Villora.Modules.Geography.Domain.RevenueVillage", null)
                         .WithMany()
                         .HasForeignKey("VillageId")

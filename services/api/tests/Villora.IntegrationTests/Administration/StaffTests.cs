@@ -122,15 +122,15 @@ public sealed partial class StaffTests : IAsyncLifetime
         {
             req.Headers.Add("Idempotency-Key", requestId.ToString());
         }
-        if (csrfHeaders && method == HttpMethod.Post && header is not null)
+        if (csrfHeaders && method != HttpMethod.Get && header is not null)
         {
             using var bootstrap = await _client.GetAsync("/api/v1/auth/csrf", Ct);
             var csrf = await bootstrap.Content.ReadFromJsonAsync<Villora.Api.Identity.CsrfResponse>(Ct);
             req.Headers.Add("X-CSRF-Token", csrf!.CsrfToken);
             var contextCookie = bootstrap.Headers.GetValues("Set-Cookie").Single().Split(';')[0];
-            cookie = cookie is null ? contextCookie : cookie + "; " + contextCookie;
+            cookie = string.IsNullOrEmpty(cookie) ? contextCookie : cookie + "; " + contextCookie;
         }
-        if (cookie is not null)
+        if (!string.IsNullOrEmpty(cookie))
         {
             req.Headers.Add("Cookie", cookie);
         }

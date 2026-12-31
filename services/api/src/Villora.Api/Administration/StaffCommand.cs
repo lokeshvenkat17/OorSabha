@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using OtpNet;
+using Villora.Api.Community;
+using Villora.Api.Geography;
 using Villora.Api.Identity;
 using Villora.Api.Persistence;
 using Villora.Modules.Administration.Domain;
@@ -14,6 +16,16 @@ internal static class StaffCommand
     {
         try
         {
+            Guid? villageUser = null;
+            if (args.FirstOrDefault() == "village")
+            {
+                if (args.Length < 3 || !Guid.TryParseExact(args[1], "D", out var id) || id == Guid.Empty)
+                {
+                    return 2;
+                }
+                villageUser = id;
+                args = args[2..];
+            }
             if (args.Length is not (4 or 5) || args[0] is not ("bootstrap" or "confirm" or "recover" or "revoke")
                 || (args[0] == "revoke") != (args.Length == 4) || !args[1..4].All(IsIdentifier))
             {
@@ -24,10 +36,13 @@ internal static class StaffCommand
             builder.Services.AddVilloraPersistence(builder.Configuration);
             builder.Services.AddSingleton(TimeProvider.System);
             builder.Services.AddScoped<ISecurityEventRecorder, DbSecurityEventRecorder>();
+            builder.Services.AddGeographyPublication();
+            builder.Services.AddVillageSelection();
+            builder.Services.AddScoped<VillageStaffScope>();
             builder.Services.AddScoped<StaffAccess>();
             using var host = builder.Build();
             using var scope = host.Services.CreateScope();
-            return await ExecuteAsync(scope.ServiceProvider, args, CancellationToken.None) ? 0 : 1;
+            return await ExecuteAsync(scope.ServiceProvider, args, CancellationToken.None, villageUser) ? 0 : 1;
         }
         catch (Exception)
         {
@@ -37,10 +52,10 @@ internal static class StaffCommand
         }
     }
 
-    private static bool IsIdentifier(string s) => s.Length is > 0 and <= 64 && char.IsAsciiLetterOrDigit(s[0])
+    internal static bool IsIdentifier(string? s) => s is { Length: > 0 and <= 64 } && char.IsAsciiLetterOrDigit(s[0])
         && s.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.');
 
-    internal static async Task<bool> ExecuteAsync(IServiceProvider services, string[] args, CancellationToken ct)
+    internal static async Task<bool> ExecuteAsync(IServiceProvider services, string[] args, CancellationToken ct, Guid? villageUser = null)
     {
         var db = services.GetRequiredService<VilloraDbContext>();
         var access = services.GetRequiredService<StaffAccess>();
@@ -50,9 +65,16 @@ internal static class StaffCommand
         if (action == "bootstrap")
         {
             // An empty table has no row to lock. Serialize first use across operator processes.
-            await db.Database.ExecuteSqlRawAsync("LOCK TABLE administration.platform_staff IN SHARE ROW EXCLUSIVE MODE", ct);
+            await db.Database.ExecuteSqlRawAsync(villageUser.HasValue ? "SELECT pg_advisory_xact_lock(861405, 1)"
+                : "LOCK TABLE administration.platform_staff IN SHARE ROW EXCLUSIVE MODE", ct);
         }
-        var row = await access.LockAsync(ct);
+        StaffCredential? row = villageUser.HasValue ? await access.LockVillageAsync(args[1], ct) : await access.LockAsync(ct);
+        if (villageUser is Guid user && (row is VillageStaff existing && existing.UserId != user
+            || action == "bootstrap" && await db.Set<VillageStaff>().AnyAsync(x => x.UserId == user, ct)
+            || action != "revoke" && !await services.GetRequiredService<VillageStaffScope>().PinAsync(user, null, ct)))
+        {
+            return false;
+        }
         if (action == "bootstrap" ? row is not null : row is null || row.Revoked || row.Name != args[1])
         {
             if (action == "recover" && row is not null)
@@ -67,21 +89,28 @@ internal static class StaffCommand
         var success = true;
         if (action is "bootstrap" or "recover")
         {
-            row ??= new PlatformStaff { Name = args[1], PasswordHash = "", WrappedSeed = [] };
+            row ??= villageUser is Guid id ? new VillageStaff { UserId = id, Name = args[1], PasswordHash = "", WrappedSeed = [] } : new PlatformStaff { Name = args[1], PasswordHash = "", WrappedSeed = [] };
             if (action == "bootstrap")
             {
                 db.Add(row);
             }
             using var key = StaffSecrets.OpenKey(config);
             var seed = KeyGeneration.GenerateRandomKey(20);
-            var password = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
-            row.WrappedSeed = key.Encrypt(seed, RSAEncryptionPadding.OaepSHA256);
-            row.PasswordHash = StaffAccess.Passwords.HashPassword(row, password);
-            StaffSecrets.WriteNew(args[4], password + "\n" + Base32Encoding.ToString(seed) + "\n");
-            CryptographicOperations.ZeroMemory(seed);
+            try
+            {
+                var password = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+                row.WrappedSeed = key.Encrypt(seed, RSAEncryptionPadding.OaepSHA256);
+                row.PasswordHash = StaffAccess.Passwords.HashPassword(row, password);
+                StaffSecrets.WriteNew(args[4], password + "\n" + Base32Encoding.ToString(seed) + "\n");
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(seed);
+            }
             row.Confirmed = false;
             row.ConfirmBy = now.AddMinutes(15);
             row.LastStep = -1;
+            row.AuthenticatedAt = null;
             row.SessionDigest = null;
             row.SessionEnd = null;
             row.Attempts = 0;
@@ -110,6 +139,7 @@ internal static class StaffCommand
             row.Confirmed = false;
             row.PasswordHash = "";
             row.WrappedSeed = [];
+            row.AuthenticatedAt = null;
             row.SessionDigest = null;
             row.SessionEnd = null;
         }

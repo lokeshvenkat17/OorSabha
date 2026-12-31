@@ -24,7 +24,7 @@ internal static class VillageAdminEndpoints
             var db = services.GetRequiredService<VilloraDbContext>();
             // A read must see the same revision for its ETag, authority, village and rows.
             await using var snapshot = write ? null : await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
-            if (await services.GetRequiredService<StaffAccess>().CurrentAsync(http.Request.Cookies[StaffEndpoints.Cookie], ct) is null)
+            if (await services.GetRequiredService<StaffAccess>().CurrentPlatformAsync(http.Request.Cookies[StaffEndpoints.Cookie], ct) is null)
             {
                 return Results.Unauthorized();
             }

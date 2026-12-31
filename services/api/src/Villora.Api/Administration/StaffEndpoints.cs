@@ -38,22 +38,28 @@ internal static class StaffEndpoints
             return await next(context);
         });
         group.MapVillageAdminEndpoints();
-        group.MapPost("/login", async (StaffLogin input, StaffAccess staff, HttpContext http, CancellationToken ct) =>
+        group.MapVillageWorkspace(v1);
+        static async Task<IResult> Login(StaffLogin input, StaffAccess staff, HttpContext http, bool village, CancellationToken ct)
         {
-            if (input.Name is not { Length: > 0 and <= 64 } || input.Password is not { Length: > 0 and <= 128 }
+            if (!StaffCommand.IsIdentifier(input.Name) || input.Password is not { Length: > 0 and <= 128 }
                 || input.Code is not { Length: 6 } || !input.Code.All(char.IsAsciiDigit))
             {
                 return Results.Unauthorized();
             }
-            var result = await staff.LoginAsync(input, CorrelationId.Get(http), ct);
+            var result = await staff.LoginAsync(input, CorrelationId.Get(http), village, ct);
             if (result is not { } session)
             {
                 return Results.Unauthorized();
             }
             http.Response.Cookies.Append(Cookie, session.Token, SessionCookies.Options("/", session.End));
             return Results.NoContent();
-        }).WithDescription("HTTPS same-origin only. Requires matching Origin, CSRF context token and X-Staff-Request: 1. Issues the __Host-oorsabha_staff HttpOnly cookie; no token in response body.")
+        }
+        foreach (var village in new[] { false, true })
+        {
+            group.MapPost(village ? "/workspace/login" : "/login", (StaffLogin input, StaffAccess staff, HttpContext http, CancellationToken ct) =>
+                Login(input, staff, http, village, ct)).WithDescription("HTTPS same-origin only. Requires matching Origin, CSRF context token and X-Staff-Request: 1. Issues the __Host-oorsabha_staff HttpOnly cookie; no token in response body.")
             .Produces(204).ProducesProblem(400).ProducesProblem(401).ProducesProblem(403).ProducesProblem(415);
+        }
         group.MapGet("/me", async (HttpContext http, StaffAccess staff, CancellationToken ct) =>
             await staff.CurrentAsync(http.Request.Cookies[Cookie], ct) is { } me ? Results.Ok(me) : Results.Unauthorized())
             .WithDescription("Requires the current __Host-oorsabha_staff cookie over HTTPS. No bearer or resident credentials.")

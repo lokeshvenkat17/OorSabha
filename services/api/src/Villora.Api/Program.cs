@@ -52,6 +52,7 @@ builder.Services.AddSingleton<PageCursors>();
 builder.Services.AddGeographyPublication();
 builder.Services.AddVillageSelection();
 builder.Services.AddVilloraIdentity();
+builder.Services.AddScoped<VillageStaffScope>();
 builder.Services.AddScoped<StaffAccess>();
 builder.Services.AddScoped<VillageAdminManagement>();
 builder.Services.AddScoped<Villora.Modules.Commerce.Application.CommerceService>();

@@ -83,4 +83,28 @@ Use `added: null` plus `removed` to revoke, or two **different** IDs to replace.
 
 After a timeout retry the same body, ETag and key. Once reauthorized, an exact retry returns the original receipt, even if the set has since changed; it does not repeat the change or audit entry. Keys remain reserved to the actor in change history. Do not interpret a replay receipt as the current roster. Missing ETag: 428. Stale ETag: 412 (reload and review before a new decision). Reused key with changed inputs, duplicate grant or absent outgoing assignment: 409. Invalid payload/key/paging: 400. Unavailable village/incoming resident: 404. Invalid staff session: 401. CSRF/origin failure or insufficiently recent authentication: 403. No write on refusal.
 
-**Pending:** VillageAdmin strong login, enrollment/recovery and village-scoped authorization for future admin actions. Recording an assignment issues no credentials or permissions to any resident session. The `/admin/` responsive web panel supports roster and history reads and grant, replace and revoke. No native privileged controls yet.
+## VillageAdmin workspace (backend)
+
+`20261231211110_VillageStaffWorkspace` adds empty `administration.village_staff` and `community.village_descriptions` tables. A resident session never inherits staff permissions. Platform and village credentials have separate sign-in routes and database keys. Do not enroll a second platform admin to grant village access.
+
+Use the operator configuration above **and the API's current geography publication and active-village configuration**. Verify the named person and canonical existing user UUID independently. The operator syntax is:
+
+```text
+staff village USER_UUID bootstrap STAFF_NAME OPERATOR TICKET /absolute/private/new-bundle
+staff village USER_UUID confirm   STAFF_NAME OPERATOR TICKET /absolute/private/code-file
+staff village USER_UUID recover   STAFF_NAME OPERATOR TICKET /absolute/private/new-replacement
+staff village USER_UUID revoke    STAFF_NAME OPERATOR TICKET
+```
+
+Use the same private file handoff and cleanup procedure as for platform staff. One name and credential per canonical user. Provision, confirm and recover require at least one live manageable assignment. Recovery replaces both factors and immediately ends the existing session. Revoke works even after all assignments are gone; it permanently closes this credential. Removing or replacing an assignment removes only that village's access. Never use the platform-only singleton key replacement procedure without also planning recovery of all village credentials encrypted with that key.
+
+| Endpoint under `/api/v1` | Contract |
+|---|---|
+| `POST /admin/workspace/login` | Same name/password/code JSON, origin, CSRF and private staff cookie as platform login. Per-credential durable attempt and TOTP replay checks. No enrollment endpoint. |
+| `GET /admin/me`, `POST /admin/logout` | Shared cookie inspection and sign-out. Village staff return role `VillageAdmin`; they cannot use platform roster, eligible search, history or changes. |
+| `GET /admin/workspace/villages` | Current assignments with active relationship, account, enrollment and active published LGD hierarchy. Returns `[{villageId,nameEn,nameLocal}]`. |
+| `GET /admin/workspace/villages/{villageId}/description` | `{villageId,description,version}` and quoted `ETag`. Empty text/version zero before first edit. |
+| `PUT /admin/workspace/villages/{villageId}/description` | Requires exact `If-Match`, staff write headers (including CSRF), and MFA within five minutes. JSON: `{"description":"plain public text","reason":"TICKET-123"}`. Maximum 2,000 UTF-16 code units; no control characters. Empty text clears the description. Returns new representation and ETag. |
+| `GET /villages/{villageId}/description` | Public read only in the active published village scope. No staff names, contacts, private evidence or LGD edits. Render description as plain text. |
+
+Missing precondition: 428. Stale ETag (including retry after an already committed write): 412. Reload before another edit. Inaccessible village: 404; invalid staff cookie: 401. Description and audit are written together. The actor comes from the cookie, not the payload. The responsive `/admin/` portal offers Village Admin sign-in and the assigned-village description editor. Role routing follows the authenticated server response. The Expo village information page reads public text only.
