@@ -18,7 +18,8 @@ namespace Villora.Api.Persistence;
 /// commerce add-agent  --subject S --display-name N --mandal LGD-CODE --operator O --reason R
 /// commerce report     --since 2026-12-01 --until 2027-01-01
 /// </code>
-/// <c>--subject</c> is the sign-in identity (for the local fake provider, a persona's Subject).
+/// <c>--subject</c> is the sign-in identity (a test persona's Subject); <c>--provider local|preview</c> (default local)
+/// chooses the provider it belongs to.
 /// </summary>
 public static class CommerceCommand
 {
@@ -98,7 +99,13 @@ public static class CommerceCommand
 
         var actor = o["operator"];
         var reason = o["reason"];
-        var userId = await EnsureUserAsync(db, audit, o["subject"], o["display-name"], actor, reason, correlationId, now);
+        if (!IdentityCommand.TryIssuer(o, out var issuer))
+        {
+            await Console.Error.WriteLineAsync("--provider must be local or preview.");
+            return 2;
+        }
+
+        var userId = await EnsureUserAsync(db, audit, issuer, o["subject"], o["display-name"], actor, reason, correlationId, now);
 
         if (args[0] == "add-seller")
         {
@@ -168,10 +175,9 @@ public static class CommerceCommand
 
     /// <summary>Enrolls the identity if needed and creates its user, as the first sign-in would.</summary>
     private static async Task<Guid> EnsureUserAsync(
-        VilloraDbContext db, ISecurityEventRecorder audit, string subject, string displayName, string actor, string reason,
-        string correlationId, DateTimeOffset now)
+        VilloraDbContext db, ISecurityEventRecorder audit, string issuer, string subject, string displayName, string actor,
+        string reason, string correlationId, DateTimeOffset now)
     {
-        const string issuer = LocalFakeSignIn.Issuer;
         var existing = await db.Set<ExternalIdentity>().SingleOrDefaultAsync(i => i.Issuer == issuer && i.Subject == subject);
         if (existing is not null)
         {

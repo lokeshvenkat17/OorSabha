@@ -59,7 +59,7 @@ public sealed class SignInTests : IAsyncLifetime
             db.Add(new Enrollment
             {
                 Id = Guid.CreateVersion7(),
-                Issuer = LocalFakeSignIn.Issuer,
+                Issuer = TestNumberSignIn.LocalIssuer,
                 Subject = "owner",
                 DisplayName = "Test Owner",
                 EnrolledBy = "test",

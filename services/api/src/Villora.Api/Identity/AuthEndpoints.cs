@@ -130,7 +130,7 @@ public static class AuthEndpoints
 
     public static readonly TimeSpan RecentAuthentication = TimeSpan.FromMinutes(5);
 
-    private static IResult StartChallenge(StartChallengeRequest request, LocalFakeHolder fake, HttpContext http)
+    private static IResult StartChallenge(StartChallengeRequest request, TestNumberHolder fake, HttpContext http)
     {
         if (fake.Provider is null)
         {
@@ -152,7 +152,7 @@ public static class AuthEndpoints
         };
     }
 
-    private static IResult VerifyChallenge(string challengeId, VerifyChallengeRequest request, LocalFakeHolder fake, HttpContext http)
+    private static IResult VerifyChallenge(string challengeId, VerifyChallengeRequest request, TestNumberHolder fake, HttpContext http)
     {
         if (fake.Provider is null)
         {
@@ -174,7 +174,7 @@ public static class AuthEndpoints
     }
 
     private static async Task<IResult> ExchangeNativeAsync(
-        ExchangeRequest request, HttpContext http, LocalFakeHolder fake, VilloraDbContext db, SessionService sessions,
+        ExchangeRequest request, HttpContext http, TestNumberHolder fake, VilloraDbContext db, SessionService sessions,
         SessionLifetimes lifetimes, CancellationToken ct)
     {
         if (SessionAuthentication.HasCookieCredentials(http))
@@ -187,7 +187,7 @@ public static class AuthEndpoints
     }
 
     private static async Task<IResult> ExchangeWebAsync(
-        ExchangeRequest request, HttpContext http, LocalFakeHolder fake, VilloraDbContext db, SessionService sessions,
+        ExchangeRequest request, HttpContext http, TestNumberHolder fake, VilloraDbContext db, SessionService sessions,
         CsrfProtection csrf, CancellationToken ct)
     {
         if (!csrf.IsValid(http))
@@ -206,7 +206,7 @@ public static class AuthEndpoints
     }
 
     private static async Task<IssuedKeys?> StartAsync(
-        ExchangeRequest request, HttpContext http, LocalFakeHolder fake, VilloraDbContext db, SessionService sessions,
+        ExchangeRequest request, HttpContext http, TestNumberHolder fake, VilloraDbContext db, SessionService sessions,
         string channel, CancellationToken ct)
     {
         var identity = fake.Provider?.ConsumeProof(request.ExternalToken);

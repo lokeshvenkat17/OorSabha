@@ -14,6 +14,8 @@ namespace Villora.Api.Identity;
 /// when the API restarts).</item>
 /// <item><c>Identity:LocalFake:Enabled</c> and <c>Identity:LocalFake:Personas:{n}:Phone|Code|Subject</c>: the local
 /// fake provider. Startup fails if it is enabled outside Development.</item>
+/// <item><c>Identity:HostedPreview:Enabled</c> and <c>Identity:HostedPreview:Numbers:{n}:Phone|Code|Subject</c>: the
+/// hosted preview provider (ADR 0010), allowed in any environment, with strict codes and daily caps. Never both.</item>
 /// </list>
 /// </summary>
 public static class IdentitySetup
@@ -49,7 +51,7 @@ public static class IdentitySetup
         }
 
         _ = app.Services.GetRequiredService<TokenHasher>();
-        _ = app.Services.GetRequiredService<LocalFakeHolder>();
+        _ = app.Services.GetRequiredService<TestNumberHolder>();
     }
 
     private static byte[] ReadTokenHashKey(IConfiguration configuration, IHostEnvironment environment)
@@ -78,38 +80,111 @@ public static class IdentitySetup
         return key.Length >= 32 ? key : throw new InvalidOperationException($"{TokenHashKeyKey} must be at least 32 bytes.");
     }
 
-    private static LocalFakeHolder LocalFakeOrNull(IConfiguration configuration, IHostEnvironment environment, TimeProvider clock)
+    private static TestNumberHolder LocalFakeOrNull(IConfiguration configuration, IHostEnvironment environment, TimeProvider clock)
     {
-        var section = configuration.GetSection(LocalFakeSection);
-        if (!section.GetValue<bool>("Enabled"))
+        var local = configuration.GetSection(LocalFakeSection);
+        var hosted = configuration.GetSection(HostedPreviewSection);
+        var localEnabled = local.GetValue<bool>("Enabled");
+        var hostedEnabled = hosted.GetValue<bool>("Enabled");
+        if (localEnabled && hostedEnabled)
         {
-            return new LocalFakeHolder(null);
+            throw new InvalidOperationException($"Enable either {LocalFakeSection} or {HostedPreviewSection}, not both.");
         }
 
-        if (!environment.IsDevelopment())
+        if (localEnabled)
         {
-            throw new InvalidOperationException("The local fake sign-in provider may only run in Development.");
+            if (!environment.IsDevelopment())
+            {
+                throw new InvalidOperationException("The local fake sign-in provider may only run in Development.");
+            }
+
+            return new TestNumberHolder(new TestNumberSignIn(ReadPersonas(local, "Personas", hostedRules: false), clock));
         }
 
-        var personas = new List<LocalPersona>();
-        foreach (var p in section.GetSection("Personas").GetChildren())
+        if (hostedEnabled)
+        {
+            var personas = ReadPersonas(hosted, "Numbers", hostedRules: true);
+            var challengesPerDay = hosted.GetValue("ChallengesPerDay", HostedChallengesPerDayDefault);
+            var failuresPerDay = hosted.GetValue("FailuresPerDay", HostedFailuresPerDayDefault);
+            if (challengesPerDay is < 1 or > 1000 || failuresPerDay is < 1 or > 500)
+            {
+                throw new InvalidOperationException($"{HostedPreviewSection}: ChallengesPerDay must be 1-1000 and FailuresPerDay 1-500.");
+            }
+
+            return new TestNumberHolder(new TestNumberSignIn(
+                personas, clock, TestNumberOptions.HostedPreview(challengesPerDay, failuresPerDay)));
+        }
+
+        return new TestNumberHolder(null);
+    }
+
+    public const string HostedPreviewSection = "Identity:HostedPreview";
+    public const int HostedChallengesPerDayDefault = 200;
+    public const int HostedFailuresPerDayDefault = 60;
+    public const int MaxHostedNumbers = 50;
+
+    /// <summary>
+    /// Reads configured test identities. Hosted-preview codes must be 8-12 digits and not trivially guessable, and
+    /// every number and subject must be unique, so no code can be shared and no number can stand in for another.
+    /// </summary>
+    public static List<TestPersona> ReadPersonas(IConfigurationSection section, string key, bool hostedRules)
+    {
+        var personas = new List<TestPersona>();
+        foreach (var p in section.GetSection(key).GetChildren())
         {
             var code = p["Code"];
             var subject = p["Subject"];
-            if (!IndianMobileNumber.TryNormalize(p["Phone"], out var phone) || string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(subject))
+            var where = $"{section.Path}:{key}:{p.Key}";
+            if (!IndianMobileNumber.TryNormalize(p["Phone"], out var phone) || string.IsNullOrWhiteSpace(code)
+                || string.IsNullOrWhiteSpace(subject) || subject.Length > 64)
             {
-                throw new InvalidOperationException($"{LocalFakeSection}:Personas:{p.Key} needs a valid Phone, a Code and a Subject.");
+                throw new InvalidOperationException($"{where} needs a valid Indian Phone, a Code and a Subject (max 64 characters).");
             }
 
-            personas.Add(new LocalPersona(phone, code, subject));
+            if (hostedRules && !IsStrongPreviewCode(code))
+            {
+                throw new InvalidOperationException($"{where}: hosted preview codes must be 8-12 digits, not one repeated digit or a simple sequence.");
+            }
+
+            personas.Add(new TestPersona(phone, code, subject));
         }
 
-        return new LocalFakeHolder(new LocalFakeSignIn(personas, clock));
+        if (personas.Select(x => x.Phone).Distinct().Count() != personas.Count
+            || personas.Select(x => x.Subject).Distinct(StringComparer.Ordinal).Count() != personas.Count)
+        {
+            throw new InvalidOperationException($"{section.Path}:{key}: each phone number and subject must appear once.");
+        }
+
+        if (hostedRules && personas.Count is 0 or > MaxHostedNumbers)
+        {
+            throw new InvalidOperationException($"{section.Path}:{key}: configure 1-{MaxHostedNumbers} preview numbers.");
+        }
+
+        return personas;
+    }
+
+    public static bool IsStrongPreviewCode(string code)
+    {
+        if (code.Length is < 8 or > 12 || !code.All(char.IsAsciiDigit) || code.Distinct().Count() == 1)
+        {
+            return false;
+        }
+
+        // Reject ascending or descending runs such as 12345678 or 98765432.
+        var up = true;
+        var down = true;
+        for (var i = 1; i < code.Length; i++)
+        {
+            up &= code[i] == (char)(((code[i - 1] - '0' + 1) % 10) + '0');
+            down &= code[i] == (char)(((code[i - 1] - '0' + 9) % 10) + '0');
+        }
+
+        return !up && !down;
     }
 }
 
-/// <summary>The local fake provider, or null when sign-in has no provider configured.</summary>
-public sealed record LocalFakeHolder(LocalFakeSignIn? Provider);
+/// <summary>The configured test-number provider (local or hosted preview), or null when sign-in has none.</summary>
+public sealed record TestNumberHolder(TestNumberSignIn? Provider);
 
 /// <summary>Writes security events into the same DbContext so they commit with the change they describe.</summary>
 internal sealed class DbSecurityEventRecorder(TimeProvider clock) : ISecurityEventRecorder

@@ -13,11 +13,24 @@ namespace Villora.Api.Persistence;
 /// dotnet run --project services/api/src/Villora.Api -- identity enroll --subject S --display-name N --operator O --reason R [--issuer I]
 /// dotnet run --project services/api/src/Villora.Api -- identity disable --user USER-ID --operator O --reason R
 /// </code>
-/// <c>--issuer</c> defaults to the local fake provider. Disabling revokes every session immediately.
+/// <c>--provider local|preview</c> (default local) chooses which test-number provider the identity signs in with.
+/// Disabling revokes every session immediately.
 /// </summary>
 public static class IdentityCommand
 {
     public const string Name = "identity";
+
+    /// <summary>Maps --provider to its issuer. Local and preview identities are never interchangeable.</summary>
+    internal static bool TryIssuer(IReadOnlyDictionary<string, string> options, out string issuer)
+    {
+        issuer = options.GetValueOrDefault("provider", "local") switch
+        {
+            "local" => TestNumberSignIn.LocalIssuer,
+            "preview" => TestNumberSignIn.PreviewIssuer,
+            _ => string.Empty,
+        };
+        return issuer.Length > 0;
+    }
 
     public static async Task<int> RunAsync(string[] args)
     {
@@ -70,7 +83,12 @@ public static class IdentityCommand
 
         if (args[0] == "enroll")
         {
-            var issuer = options.GetValueOrDefault("issuer", LocalFakeSignIn.Issuer);
+            if (!TryIssuer(options, out var issuer))
+            {
+                await Console.Error.WriteLineAsync("--provider must be local or preview.");
+                return 2;
+            }
+
             var subject = options["subject"];
             if (await db.Set<Enrollment>().AnyAsync(e => e.Issuer == issuer && e.Subject == subject && e.RevokedAt == null))
             {

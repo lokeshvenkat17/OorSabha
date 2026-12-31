@@ -1,5 +1,7 @@
 # Local sign-in (task 2)
 
+This page covers the **local** provider (Development only, issuer `urn:villora:local-fake`). The hosted preview uses the stricter hosted provider described in [hosted preview](hosted-preview.md) and [ADR 0010](../phase-0/adr/0010-hosted-preview-test-numbers.md); identities of one never sign in to the other.
+
 Sign-in on your own machine with the **local fake provider**. It sends no SMS and verifies no real phone: it accepts a synthetic number and code that exist only in your user-secrets. It runs only in Development; the API refuses to start if it is enabled anywhere else. Sessions follow [ADR 0008](../phase-0/adr/0008-opaque-server-side-sessions.md).
 
 ## One-time setup

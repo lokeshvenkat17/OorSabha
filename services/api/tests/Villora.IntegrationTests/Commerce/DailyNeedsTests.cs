@@ -70,11 +70,11 @@ public sealed class DailyNeedsTests : IAsyncLifetime
         {
             var user = new User { Id = Guid.CreateVersion7(), DisplayName = subject, CreatedAt = DateTimeOffset.UtcNow, StatusChangedAt = DateTimeOffset.UtcNow };
             db.Add(user);
-            db.Add(new ExternalIdentity { Id = Guid.CreateVersion7(), UserId = user.Id, Issuer = LocalFakeSignIn.Issuer, Subject = subject, CreatedAt = DateTimeOffset.UtcNow });
+            db.Add(new ExternalIdentity { Id = Guid.CreateVersion7(), UserId = user.Id, Issuer = TestNumberSignIn.LocalIssuer, Subject = subject, CreatedAt = DateTimeOffset.UtcNow });
             db.Add(new Enrollment
             {
                 Id = Guid.CreateVersion7(),
-                Issuer = LocalFakeSignIn.Issuer,
+                Issuer = TestNumberSignIn.LocalIssuer,
                 Subject = subject,
                 DisplayName = subject,
                 EnrolledBy = "test",
