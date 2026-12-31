@@ -157,6 +157,13 @@ public sealed class VillageSelectionTests : IAsyncLifetime
         Assert.Null(await GetAsync(client));
         Assert.False(await access.HasResidentAccessAsync(actor.UserId, one, Ct));
         await db.Set<RevenueVillage>().Where(v => v.Id == one).ExecuteUpdateAsync(s => s.SetProperty(v => v.PresentInSource, true), Ct);
+        // A still-present child cannot confer access through a retired parent.
+        await db.Set<District>().ExecuteUpdateAsync(s => s.SetProperty(d => d.PresentInSource, false), Ct);
+        Assert.Null(await GetAsync(client));
+        Assert.False(await access.HasResidentAccessAsync(actor.UserId, one, Ct));
+        using var absentParent = await client.PutAsJsonAsync(Path, new { villageId = one }, Ct);
+        Assert.Equal(HttpStatusCode.NotFound, absentParent.StatusCode);
+        await db.Set<District>().ExecuteUpdateAsync(s => s.SetProperty(d => d.PresentInSource, true), Ct);
         await db.Set<ResidentRelationship>().ExecuteUpdateAsync(s => s.SetProperty(r => r.RevokedAt, DateTimeOffset.UtcNow), Ct);
         Assert.Null(await GetAsync(client));
         using var revoked = await client.PutAsJsonAsync(Path, new { villageId = one }, Ct);

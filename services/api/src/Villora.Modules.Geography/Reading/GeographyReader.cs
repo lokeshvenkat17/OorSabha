@@ -335,7 +335,12 @@ public static class GeographyReader
 
     /// <summary>Composable read model for features activated in a subset of the published villages.</summary>
     public static IQueryable<Guid> PublishedVillageIds(DbContext db, PublicationScope scope, string[] villageCodes) =>
-        PublishedVillages(db, scope).Where(v => villageCodes.Contains(v.LgdCode)).Select(v => v.Id);
+        from village in PublishedVillages(db, scope)
+        join mandal in db.Set<SubDistrict>() on village.SubDistrictId equals mandal.Id
+        join district in db.Set<District>() on mandal.DistrictId equals district.Id
+        join state in db.Set<GeoState>() on district.StateId equals state.Id
+        where villageCodes.Contains(village.LgdCode) && district.PresentInSource && state.PresentInSource
+        select village.Id;
     private static IQueryable<RevenueVillage> PublishedVillages(DbContext db, PublicationScope scope)
     {
         var subdistricts = PublishedSubdistricts(db, scope);

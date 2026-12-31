@@ -31,3 +31,13 @@ The loopback Development API served the revised `apps/mobile/dist` export on por
 The first-time guest checkout led to the village picker, then Home. The successful order was built after switching villages; this does **not** establish uninterrupted guest-cart checkout. The seller/delivery lifecycle, Telugu flow, offline/retry, screen readers and installed Android were not tested in this rehearsal. No APK build, installation or device result is claimed.
 
 The rehearsal API was stopped. Private configuration, browser profiles and evidence were moved together to an owner-only temporary directory outside the repository. The disposable database was retained; nothing was staged or committed.
+
+## Delivery matrix
+
+| Slice | Implemented | Web evidence | CI | APK build | Install / physical device | Hosted |
+|---|---|---|---|---|---|---|
+| Eligible account village, automatic resident relationship and switch | Shared Expo + API, additive `AddResidentVillageSelection` | Desktop and fresh mobile browser; see above | [Phase 1](https://github.com/lokeshvenkat17/Villora/actions/runs/53023932317) | [Run 53024289898](https://github.com/lokeshvenkat17/Villora/actions/runs/53024289898), versionCode 3, commit `a5b126e`, emulator API `http://10.0.2.2:5080` | Not installed or tested | Pending |
+| Daily Needs through guest checkout | Shared Expo, unchanged Commerce model | Revised export: 15/15 mobile browser; previous desktop settlement run in [commerce evidence](commerce-verification.md) | Same Phase 1 CI | Same emulator build | Not installed or tested | Pending |
+| Operations entry | Static Next app served under `/admin/`, caller-only session check; no staff endpoints | Export + static routing checks, not a staff workflow | [Operations CI](https://github.com/lokeshvenkat17/Villora/actions/runs/53024926304) including HTML, chunk and 404 checks | Web-specific | Not applicable | Pending |
+
+Emulator build certificate SHA-256 (public): `fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c`. This build is not the hosted privately signed release. Full Telugu selection/checkout, TalkBack, keyboard and offline device acceptance remain pending.
