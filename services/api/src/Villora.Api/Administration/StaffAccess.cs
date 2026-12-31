@@ -56,6 +56,7 @@ internal sealed class StaffAccess(VilloraDbContext db, TimeProvider clock, IConf
             row.LastStep = step.Value;
             var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
             row.SessionDigest = Digest(token);
+            row.AuthenticatedAt = now;
             row.SessionEnd = now.AddMinutes(15);
             session = (token, row.SessionEnd.Value);
         }
@@ -98,6 +99,8 @@ internal sealed class StaffAccess(VilloraDbContext db, TimeProvider clock, IConf
         return true;
     }
 
+    internal static bool IsCurrent(PlatformStaff? row, string? token, DateTimeOffset now) =>
+        row is { Confirmed: true, Revoked: false } && row.SessionEnd > now && ValidToken(token) && row.SessionDigest == Digest(token!);
     private static bool ValidToken(string? token) => token is { Length: 64 } && token.All(char.IsAsciiHexDigitUpper);
     private static string Digest(string token) => Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(token)));
 }

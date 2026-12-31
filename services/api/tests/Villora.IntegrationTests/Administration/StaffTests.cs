@@ -18,7 +18,7 @@ using Villora.Modules.Audit.Domain;
 
 namespace Villora.IntegrationTests.Administration;
 
-public sealed class StaffTests : IAsyncLifetime
+public sealed partial class StaffTests : IAsyncLifetime
 {
     private const string Origin = "https://staff.example.invalid";
     private const string Admin = "/api/v1/admin";
@@ -55,6 +55,11 @@ public sealed class StaffTests : IAsyncLifetime
             .ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:Villora"] = connection,
+                ["Geography:Publication:SubdistrictCodes:0"] = "8001",
+                ["Community:ActiveVillageCodes:0"] = "700001",
+                ["Community:ActiveVillageCodes:1"] = "700004",
+                ["Community:ActiveVillageCodes:2"] = "700002",
+                ["Identity:TokenHashKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
                 ["Staff:Origin"] = Origin,
                 ["Staff:KeyFile"] = key,
             })).ConfigureServices(s => s.AddSingleton<TimeProvider>(_clock)));
@@ -98,7 +103,7 @@ public sealed class StaffTests : IAsyncLifetime
     private Task<HttpResponseMessage> Login(string[] bundle, string? origin = Origin, string? header = "1", string? name = "named-admin") =>
         Send(HttpMethod.Post, Admin + "/login", JsonContent.Create(new { name, password = bundle[0], code = Code(bundle) }), origin, header);
 
-    private async Task<HttpResponseMessage> Send(HttpMethod method, string route, HttpContent? body = null, string? origin = Origin, string? header = "1", string? cookie = null)
+    private async Task<HttpResponseMessage> Send(HttpMethod method, string route, HttpContent? body = null, string? origin = Origin, string? header = "1", string? cookie = null, string? etag = null, Guid? requestId = null, bool csrfHeaders = true)
     {
         using var req = new HttpRequestMessage(method, route) { Content = body };
         if (origin is not null)
@@ -109,7 +114,15 @@ public sealed class StaffTests : IAsyncLifetime
         {
             req.Headers.Add("X-Staff-Request", header);
         }
-        if (method == HttpMethod.Post && header is not null)
+        if (etag is not null)
+        {
+            req.Headers.Add("If-Match", etag);
+        }
+        if (requestId.HasValue)
+        {
+            req.Headers.Add("Idempotency-Key", requestId.ToString());
+        }
+        if (csrfHeaders && method == HttpMethod.Post && header is not null)
         {
             using var bootstrap = await _client.GetAsync("/api/v1/auth/csrf", Ct);
             var csrf = await bootstrap.Content.ReadFromJsonAsync<Villora.Api.Identity.CsrfResponse>(Ct);

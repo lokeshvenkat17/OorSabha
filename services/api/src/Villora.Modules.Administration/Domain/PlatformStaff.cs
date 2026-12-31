@@ -13,6 +13,7 @@ public sealed class PlatformStaff
     public long LastStep { get; set; } = -1;
     public int Attempts { get; set; }
     public DateTimeOffset WindowEnd { get; set; }
+    public DateTimeOffset? AuthenticatedAt { get; set; }
     public string? SessionDigest { get; set; }
     public DateTimeOffset? SessionEnd { get; set; }
 }

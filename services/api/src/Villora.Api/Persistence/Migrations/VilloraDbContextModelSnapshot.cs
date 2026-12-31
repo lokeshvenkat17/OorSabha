@@ -30,6 +30,9 @@ namespace Villora.Api.Persistence.Migrations
                     b.Property<int>("Attempts")
                         .HasColumnType("integer");
 
+                    b.Property<DateTimeOffset?>("AuthenticatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset>("ConfirmBy")
                         .HasColumnType("timestamp with time zone");
 
@@ -71,6 +74,64 @@ namespace Villora.Api.Persistence.Migrations
                         {
                             t.HasCheckConstraint("first_platform_slot", "\"Slot\" = 1");
                         });
+                });
+
+            modelBuilder.Entity("Villora.Modules.Administration.Domain.VillageAdmin", b =>
+                {
+                    b.Property<Guid>("VillageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("VillageId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("village_admins", "administration");
+                });
+
+            modelBuilder.Entity("Villora.Modules.Administration.Domain.VillageAdminChange", b =>
+                {
+                    b.Property<Guid>("VillageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid?>("Added")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid?>("Removed")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("VillageId", "Version");
+
+                    b.HasIndex("Actor", "RequestId")
+                        .IsUnique();
+
+                    b.ToTable("village_admin_changes", "administration");
                 });
 
             modelBuilder.Entity("Villora.Modules.Audit.Domain.SecurityEvent", b =>
@@ -1342,6 +1403,21 @@ namespace Villora.Api.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_users_status", "status IN ('active', 'disabled')");
                         });
+                });
+
+            modelBuilder.Entity("Villora.Modules.Administration.Domain.VillageAdmin", b =>
+                {
+                    b.HasOne("Villora.Modules.Identity.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Villora.Modules.Geography.Domain.RevenueVillage", null)
+                        .WithMany()
+                        .HasForeignKey("VillageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Villora.Modules.Commerce.Domain.Order", b =>

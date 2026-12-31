@@ -37,6 +37,7 @@ internal static class StaffEndpoints
             }
             return await next(context);
         });
+        group.MapVillageAdminEndpoints();
         group.MapPost("/login", async (StaffLogin input, StaffAccess staff, HttpContext http, CancellationToken ct) =>
         {
             if (input.Name is not { Length: > 0 and <= 64 } || input.Password is not { Length: > 0 and <= 128 }
