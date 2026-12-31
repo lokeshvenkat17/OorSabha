@@ -22,6 +22,30 @@ namespace Villora.Api.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Villora.Modules.Administration.Domain.CommunityLifecycle", b =>
+                {
+                    b.Property<Guid>("VillageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("VillageId");
+
+                    b.ToTable("community_lifecycle", "administration", t =>
+                        {
+                            t.HasCheckConstraint("ck_lifecycle_state", "\"State\" IN ('draft','active-unpublished','active-public','suspended')");
+
+                            t.HasCheckConstraint("ck_lifecycle_version", "\"Version\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("Villora.Modules.Administration.Domain.PlatformStaff", b =>
                 {
                     b.Property<int>("Slot")
@@ -1546,6 +1570,15 @@ namespace Villora.Api.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_users_status", "status IN ('active', 'disabled')");
                         });
+                });
+
+            modelBuilder.Entity("Villora.Modules.Administration.Domain.CommunityLifecycle", b =>
+                {
+                    b.HasOne("Villora.Modules.Geography.Domain.RevenueVillage", null)
+                        .WithMany()
+                        .HasForeignKey("VillageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Villora.Modules.Administration.Domain.VillageAdmin", b =>

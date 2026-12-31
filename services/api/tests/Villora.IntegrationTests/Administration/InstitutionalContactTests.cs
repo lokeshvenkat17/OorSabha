@@ -120,8 +120,9 @@ public sealed partial class StaffTests
         await ReferencePromoter.PromoteAsync(db, snapshot, new(null, snapshot.Fingerprint, "test", "test", "corr"), _clock, false, Ct);
         var prior = await db.Set<RevenueVillage>().OrderBy(v => v.Id).Select(v => new { v.Id, v.LgdCode, v.NameEn }).ToListAsync(Ct);
         Assert.NotEmpty(prior);
-        Assert.EndsWith("_ReviewedInstitutionalContacts", Assert.Single(await db.Database.GetPendingMigrationsAsync(Ct)), StringComparison.Ordinal);
-        await db.Database.MigrateAsync(Ct);
+        const string target = "20261231215535_ReviewedInstitutionalContacts";
+        Assert.Equal(target, (await db.Database.GetPendingMigrationsAsync(Ct)).First());
+        await db.GetService<IMigrator>().MigrateAsync(target, Ct);
         Assert.Empty(await db.Set<ContactRevision>().ToListAsync(Ct));
         Assert.Equal(prior, await db.Set<RevenueVillage>().OrderBy(v => v.Id).Select(v => new { v.Id, v.LgdCode, v.NameEn }).ToListAsync(Ct));
     }

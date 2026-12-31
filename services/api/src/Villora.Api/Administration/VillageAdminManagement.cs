@@ -1,6 +1,5 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
-using Villora.Api.Community;
 using Villora.Api.Hosting;
 using Villora.Api.Persistence;
 using Villora.Modules.Administration.Domain;
@@ -11,10 +10,9 @@ using Villora.Modules.Identity.Domain;
 using static Villora.Api.Identity.AuthEndpoints;
 namespace Villora.Api.Administration;
 
-internal sealed class VillageAdminManagement(VilloraDbContext db, StaffAccess staff, TimeProvider clock, PublicationScope publication,
-    ActiveVillageCodes active, PageCursors cursors, ISecurityEventRecorder audit)
+internal sealed class VillageAdminManagement(VilloraDbContext db, StaffAccess staff, TimeProvider clock, CommunityScope community, PageCursors cursors, ISecurityEventRecorder audit)
 {
-    internal Task<bool> PublishedAsync(Guid village, CancellationToken ct) => GeographyReader.PublishedVillageIds(db, publication, active.Codes).ContainsAsync(village, ct);
+    internal Task<bool> ActiveVillageAsync(Guid village, CancellationToken ct) => community.Active.ContainsAsync(village, ct);
     private IQueryable<User> Eligible(Guid village) => from u in db.Set<User>()
                                                        join r in db.Set<ResidentRelationship>() on u.Id equals r.UserId
                                                        where r.VillageId == village && r.RevokedAt == null && u.Status == UserStatus.Active
@@ -97,12 +95,8 @@ internal sealed class VillageAdminManagement(VilloraDbContext db, StaffAccess st
         {
             return authError;
         }
-        await db.Database.ExecuteSqlInterpolatedAsync($"""
-            SELECT v.id FROM geo.revenue_villages v JOIN geo.subdistricts m ON m.id=v.subdistrict_id
-            JOIN geo.districts d ON d.id=m.district_id JOIN geo.states s ON s.id=d.state_id
-            WHERE v.id={village} FOR SHARE OF s,d,m,v
-            """, ct);
-        if (!await PublishedAsync(village, ct))
+        await community.PinAsync(village, ct);
+        if (!await ActiveVillageAsync(village, ct))
         {
             return Results.NotFound();
         }

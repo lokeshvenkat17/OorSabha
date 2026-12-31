@@ -39,6 +39,8 @@ internal static class StaffEndpoints
             return await next(context);
         });
         group.MapVillageAdminEndpoints();
+        group.MapAuditEndpoints();
+        group.MapCommunityLifecycle();
         group.MapVillageWorkspace(v1);
         group.MapContacts(v1);
         static async Task<IResult> Login(StaffLogin input, StaffAccess staff, HttpContext http, bool village, CancellationToken ct)

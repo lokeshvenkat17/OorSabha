@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
+using Villora.Api.Administration;
 using Villora.Api.Identity;
 using Villora.Api.Persistence;
 using Villora.Modules.Community.Application;
-using Villora.Modules.Geography.Reading;
 using Villora.Modules.Identity.Application;
 namespace Villora.Api.Community;
 
@@ -28,11 +28,12 @@ public static class VillageEndpoints
     public static void AddVillageSelection(this IServiceCollection services)
     {
         services.AddSingleton(sp => ActiveVillageCodes.Read(sp.GetRequiredService<IConfiguration>()));
+        services.AddScoped<CommunityScope>();
         services.AddScoped(sp =>
         {
             var db = sp.GetRequiredService<VilloraDbContext>();
-            return new VillageSelection(db, GeographyReader.PublishedVillageIds(db, sp.GetRequiredService<PublicationScope>(),
-                sp.GetRequiredService<ActiveVillageCodes>().Codes));
+            var scope = sp.GetRequiredService<CommunityScope>();
+            return new VillageSelection(db, scope.Public, scope.PinAsync);
         });
     }
     public static void MapVillageSelection(this IEndpointRouteBuilder v1)

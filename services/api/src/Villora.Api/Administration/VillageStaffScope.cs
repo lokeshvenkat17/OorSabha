@@ -1,20 +1,18 @@
 using Microsoft.EntityFrameworkCore;
-using Villora.Api.Community;
 using Villora.Api.Persistence;
 using Villora.Modules.Administration.Domain;
 using Villora.Modules.Community.Domain;
-using Villora.Modules.Geography.Reading;
 using Villora.Modules.Identity.Domain;
 namespace Villora.Api.Administration;
 
-internal sealed class VillageStaffScope(VilloraDbContext db, PublicationScope publication, ActiveVillageCodes active)
+internal sealed class VillageStaffScope(VilloraDbContext db, CommunityScope community)
 {
-    internal IQueryable<Guid> Published => GeographyReader.PublishedVillageIds(db, publication, active.Codes);
+    internal IQueryable<Guid> Published => community.Public;
     internal IQueryable<Guid> Assigned(Guid user) => from a in db.Set<VillageAdmin>()
                                                      join r in db.Set<ResidentRelationship>() on new { a.UserId, a.VillageId } equals new { r.UserId, r.VillageId }
                                                      join u in db.Set<User>() on a.UserId equals u.Id
                                                      where a.UserId == user && r.RevokedAt == null && u.Status == UserStatus.Active
-                                                         && db.Set<Enrollment>().Any(e => e.UserId == user && e.RevokedAt == null) && Published.Contains(a.VillageId)
+                                                         && db.Set<Enrollment>().Any(e => e.UserId == user && e.RevokedAt == null) && community.Active.Contains(a.VillageId)
                                                      select a.VillageId;
 
     // READ COMMITTED: first lock the decision inputs, then evaluate current eligibility in a fresh statement.

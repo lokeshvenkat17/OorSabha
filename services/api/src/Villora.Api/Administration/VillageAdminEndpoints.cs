@@ -30,14 +30,14 @@ internal static class VillageAdminEndpoints
             }
             var service = services.GetRequiredService<VillageAdminManagement>();
             var villageId = Guid.Parse((string)http.Request.RouteValues["villageId"]!);
-            if (!await service.PublishedAsync(villageId, ct))
+            if (!await service.ActiveVillageAsync(villageId, ct))
             {
                 return Results.NotFound();
             }
             return await next(context);
         });
         group.MapGet("/eligible", (Guid villageId, string q, VillageAdminManagement service, CancellationToken ct) => service.SearchAsync(villageId, q, ct))
-            .WithSummary("Find at most 20 eligible residents by display-name prefix in this active published village")
+            .WithSummary("Find at most 20 eligible residents by display-name prefix in this active community")
             .Produces<VillageAdminUser[]>().ProducesProblem(400).ProducesProblem(401).ProducesProblem(404);
         group.MapGet("", (Guid villageId, string? cursor, int? limit, HttpContext http, VillageAdminManagement service, CancellationToken ct) =>
             service.ActiveAsync(villageId, cursor, limit ?? 20, http, ct))

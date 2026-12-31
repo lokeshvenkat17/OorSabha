@@ -25,8 +25,11 @@ internal static class VillageWorkspace
             .Produces<DescriptionView>().ProducesProblem(401).ProducesProblem(404);
         group.MapPut("/{villageId:guid}/description", UpdateAsync).WithDescription("Requires VillageAdmin cookie with MFA within five minutes, staff Origin and CSRF headers, and exact description If-Match. Plain public text only; reason is an audit ticket identifier.")
             .Produces<DescriptionView>().ProducesProblem(400).ProducesProblem(401).ProducesProblem(403).ProducesProblem(404).ProducesProblem(412).ProducesProblem(415).ProducesProblem(428);
-        v1.MapGet("/villages/{villageId:guid}/description", async (Guid villageId, VilloraDbContext db, VillageStaffScope scope, CancellationToken ct) =>
-            await VillageDescriptions.ReadAsync(db, scope.Published, villageId, ct) is { } view ? Results.Ok(view) : Results.NotFound())
+        v1.MapGet("/villages/{villageId:guid}/description", async (Guid villageId, VilloraDbContext db, VillageStaffScope scope, HttpContext http, CancellationToken ct) =>
+        {
+            http.Response.Headers.CacheControl = "no-store";
+            return await VillageDescriptions.ReadAsync(db, scope.Published, villageId, ct) is { } view ? Results.Ok(view) : Results.NotFound();
+        })
             .RequireRateLimiting(RateLimitingSetup.GeographyBrowse).WithTags("Community").WithSummary("Public community description for an active published village; empty at version zero")
             .Produces<DescriptionView>().ProducesProblem(404).ProducesProblem(429);
     }

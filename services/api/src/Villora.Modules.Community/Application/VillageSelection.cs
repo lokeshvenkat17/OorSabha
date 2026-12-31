@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Villora.Modules.Community.Domain;
 namespace Villora.Modules.Community.Application;
 /// <summary>Actor IDs come from a validated session. Eligible village IDs are a live database query.</summary>
-public sealed class VillageSelection(DbContext db, IQueryable<Guid> eligibleVillages)
+public sealed class VillageSelection(DbContext db, IQueryable<Guid> eligibleVillages, Func<Guid, CancellationToken, Task> pinVillage)
 {
     private IQueryable<Guid> AccessibleVillages(Guid actorId) => db.Set<ResidentRelationship>()
         .Where(r => r.UserId == actorId && r.RevokedAt == null && eligibleVillages.Contains(r.VillageId))
@@ -23,6 +23,7 @@ public sealed class VillageSelection(DbContext db, IQueryable<Guid> eligibleVill
     public async Task<bool> SelectAsync(Guid actorId, Guid villageId, CancellationToken ct)
     {
         await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await pinVillage(villageId, ct);
         if (!await eligibleVillages.ContainsAsync(villageId, ct))
         {
             return false;
