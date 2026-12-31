@@ -22,7 +22,7 @@ RUN pnpm gen:api-client && pnpm --filter @villora/mobile web:export
 # ---- 2. API ----
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api
 WORKDIR /src
-COPY global.json ./
+COPY global.json .editorconfig ./
 COPY services/api services/api
 # Locked restore; the build-time OpenAPI generation is for CI only and is skipped here.
 RUN dotnet restore services/api/src/Villora.Api/Villora.Api.csproj --locked-mode \

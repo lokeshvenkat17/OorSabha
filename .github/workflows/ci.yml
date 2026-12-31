@@ -149,5 +149,11 @@ jobs:
       - name: Image starts and refuses unsafe configuration
         run: |
           # Without the required secrets the API must stop at startup instead of serving.
-          if docker run --rm villora-preview:ci; then echo "Started without secrets"; exit 1; fi
-          docker image inspect villora-preview:ci --format 'user={{.Config.User}}' | grep -v 'user=$'
+          if timeout 30 docker run --rm villora-preview:ci > /tmp/startup.log 2>&1; then exit 1; fi
+          grep -q 'Identity:TokenHashKey must be configured' /tmp/startup.log
+          test "$(docker image inspect villora-preview:ci --format '{{.Config.User}}')" -gt 0
+          export Identity__TokenHashKey="$(openssl rand -base64 32)"
+          docker run -d --rm --name preview-ci -e Identity__TokenHashKey -p 127.0.0.1:10000:10000 villora-preview:ci
+          trap 'docker stop preview-ci >/dev/null' EXIT
+          curl -fsS --retry 10 --retry-connrefused http://localhost:10000/api/v1/health/live
+          curl -fsS http://localhost:10000/ | grep -qi '<!doctype html'
