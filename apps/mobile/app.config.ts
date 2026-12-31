@@ -20,7 +20,7 @@ const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL ?? '';
 const CLEARTEXT_API = API_BASE_URL.startsWith('http://');
 
 const config: ExpoConfig = {
-  name: 'Villora',
+  name: 'OorSabha',
   slug: 'villora',
   scheme: 'villora',
   version: '0.1.0',
@@ -37,7 +37,7 @@ const config: ExpoConfig = {
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
       'android.permission.VIBRATE',
-      // expo-secure-store adds these for optional biometric unlock, which Villora does not use.
+      // expo-secure-store adds these for optional biometric unlock, which OorSabha does not use.
       'android.permission.USE_BIOMETRIC',
       'android.permission.USE_FINGERPRINT',
     ],
@@ -54,10 +54,10 @@ const config: ExpoConfig = {
     // A single-page build: any static file host can serve it with an index.html fallback.
     bundler: 'metro',
     output: 'single',
-    name: 'Villora',
-    shortName: 'Villora',
+    name: 'OorSabha',
+    shortName: 'OorSabha',
     description:
-      'Villora preview for Narayanavanam and Nagari mandals: village notices and daily needs.',
+      'OorSabha preview for Narayanavanam and Nagari mandals: village notices and daily needs.',
     lang: 'en',
     themeColor: PRIMARY,
     backgroundColor: BACKGROUND,

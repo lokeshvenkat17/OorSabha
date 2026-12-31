@@ -51,7 +51,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o =
 builder.Services.AddOpenApi("v1", options =>
     options.AddDocumentTransformer((document, _, _) =>
     {
-        document.Info.Title = "Villora API";
+        document.Info.Title = "OorSabha API";
         document.Info.Version = "1.0.0";
         DescribeProblemExtensions(document);
         return Task.CompletedTask;
@@ -94,7 +94,7 @@ static void DescribeProblemExtensions(Microsoft.OpenApi.OpenApiDocument document
         problem.Properties["code"] = new Microsoft.OpenApi.OpenApiSchema
         {
             Type = Microsoft.OpenApi.JsonSchemaType.String,
-            Description = "Stable machine-readable Villora error code.",
+            Description = "Stable machine-readable OorSabha error code.",
         };
         problem.Properties["traceId"] = new Microsoft.OpenApi.OpenApiSchema
         {

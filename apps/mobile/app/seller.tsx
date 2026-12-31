@@ -14,7 +14,7 @@ import {
   sellerOrders,
   sellerProducts,
   type Product,
-} from '../src/api/villora';
+} from '../src/api/oorsabha';
 import { AppText } from '../src/components/AppText';
 import { Badge } from '../src/components/Badge';
 import { Button } from '../src/components/Button';

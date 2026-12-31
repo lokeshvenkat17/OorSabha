@@ -44,5 +44,5 @@ createServer((req, res) => {
   });
   createReadStream(file).pipe(res);
 }).listen(port, '127.0.0.1', () => {
-  console.log(`Villora web build: http://localhost:${port}`);
+  console.log(`OorSabha web build: http://localhost:${port}`);
 });

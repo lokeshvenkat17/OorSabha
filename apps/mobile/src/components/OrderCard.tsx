@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { rupees, type Order } from '../api/villora';
+import { rupees, type Order } from '../api/oorsabha';
 import { useLang } from '../i18n/useLang';
 import { colors, spacing } from '../theme/tokens';
 import { AppText } from './AppText';

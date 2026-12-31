@@ -13,7 +13,7 @@ import {
   myDeliveries,
   rupees,
   type Order,
-} from '../src/api/villora';
+} from '../src/api/oorsabha';
 import { AppText } from '../src/components/AppText';
 import { Button } from '../src/components/Button';
 import { Card } from '../src/components/Card';

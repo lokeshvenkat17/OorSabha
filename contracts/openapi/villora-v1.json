@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "Villora API",
+    "title": "OorSabha API",
     "version": "1.0.0"
   },
   "paths": {
@@ -726,7 +726,7 @@
         "tags": [
           "Authentication"
         ],
-        "summary": "Native apps: exchange a provider proof for a Villora session",
+        "summary": "Native apps: exchange a provider proof for an OorSabha session",
         "operationId": "ExchangeProofNative",
         "requestBody": {
           "content": {
@@ -2825,7 +2825,7 @@
           },
           "code": {
             "type": "string",
-            "description": "Stable machine-readable Villora error code."
+            "description": "Stable machine-readable OorSabha error code."
           },
           "traceId": {
             "type": "string",

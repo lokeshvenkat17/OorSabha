@@ -1,4 +1,4 @@
-// Expo config plugin: sign release APKs with Villora's own private upload key when it is provided, so every APK
+// Expo config plugin: sign release APKs with OorSabha's own private upload key when it is provided, so every APK
 // can be installed over the previous one. The key never lives in the repository. Gradle reads it at build time from
 // environment variables (set from GitHub Actions secrets, or exported locally):
 //   VILLORA_RELEASE_STORE_FILE      absolute path to the .jks keystore
@@ -21,7 +21,7 @@ const RELEASE_CONFIG = `
 
 const RELEASE_SELECTION = `signingConfig System.getenv('VILLORA_RELEASE_STORE_FILE') ? signingConfigs.release : signingConfigs.debug
             if (!System.getenv('VILLORA_RELEASE_STORE_FILE')) {
-                logger.warn('Villora: VILLORA_RELEASE_STORE_FILE is not set; this release APK is signed with the debug key.')
+                logger.warn('OorSabha: VILLORA_RELEASE_STORE_FILE is not set; this release APK is signed with the debug key.')
             }`;
 
 function applySigning(gradle) {

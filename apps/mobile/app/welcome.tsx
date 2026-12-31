@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../src/components/AppText';
 import { Badge } from '../src/components/Badge';
 import { Button } from '../src/components/Button';
-import { BrandMark } from '../src/components/Header';
 import { Icon, type IconName } from '../src/components/Icon';
 import { LanguageSwitcher } from '../src/components/LanguageSwitcher';
 import { useBreakpoint } from '../src/theme/breakpoints';
@@ -44,7 +43,6 @@ export default function WelcomeScreen() {
         ]}
       >
         <View style={styles.heroInner}>
-          <BrandMark size={wide ? 88 : 64} />
           <AppText variant="display" color={colors.onPrimary}>
             {t('app.name')}
           </AppText>

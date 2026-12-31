@@ -1,5 +1,5 @@
 // Metro config: Expo defaults, plus a development-only proxy so the web app on http://localhost:8081 can call the
-// Villora API on the same origin. Browser session cookies are never sent across origins, so without this proxy
+// OorSabha API on the same origin. Browser session cookies are never sent across origins, so without this proxy
 // sign-in and ordering could not work from the dev server. The Host header is kept, so the API's same-origin
 // (Origin) check sees http://localhost:8081 on both sides. Not used by native builds or static exports.
 const http = require('node:http');
@@ -36,7 +36,7 @@ config.server = {
         JSON.stringify({
           status: 502,
           code: 'api_unreachable',
-          title: 'The Villora API is not running',
+          title: 'The OorSabha API is not running',
         }),
       );
     });

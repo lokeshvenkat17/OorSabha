@@ -1,4 +1,4 @@
-import { createVilloraClient } from '@villora/api-client';
+import { createOorSabhaClient } from '@villora/api-client';
 import { useQuery } from '@tanstack/react-query';
 
 import { apiConfigured, apiUrl, isWeb } from './http';
@@ -25,7 +25,7 @@ export async function probeApi(url: string): Promise<{ online: boolean; database
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const client = createVilloraClient({ baseUrl: url });
+    const client = createOorSabhaClient({ baseUrl: url });
     const live = await client.GET('/api/v1/health/live', { signal: controller.signal });
     if (!live.response.ok) {
       return { online: false, databaseReady: false };

@@ -5,7 +5,7 @@
 export default function AdminShellPage() {
   return (
     <main style={{ padding: 24 }}>
-      <h1 style={{ fontSize: 28, margin: 0 }}>Villora operations</h1>
+      <h1 style={{ fontSize: 28, margin: 0 }}>OorSabha operations</h1>
       <p style={{ fontSize: 16 }}>Foundation build. No operational features are available yet.</p>
     </main>
   );

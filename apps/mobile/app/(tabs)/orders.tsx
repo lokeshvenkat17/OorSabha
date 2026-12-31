@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchMe, meKey } from '../../src/api/account';
-import { cancelOrder, useMyOrders } from '../../src/api/villora';
+import { cancelOrder, useMyOrders } from '../../src/api/oorsabha';
 import { AppText } from '../../src/components/AppText';
 import { Button } from '../../src/components/Button';
 import { Card } from '../../src/components/Card';

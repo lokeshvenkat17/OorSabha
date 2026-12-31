@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `pnpm demo`: starts the Villora API (Development, local PostgreSQL, user-secrets) and the web app together.
+// `pnpm demo`: starts the OorSabha API (Development, local PostgreSQL, user-secrets) and the web app together.
 // Open http://localhost:8081. The web dev server forwards /api to the API (apps/mobile/metro.config.js).
 // Stop with Ctrl+C; both processes are stopped.
 // `pnpm demo -- --lan` also lets an Android phone on the same Wi-Fi reach the API at http://<this-computer-ip>:5080.

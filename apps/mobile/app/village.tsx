@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useMandals, useVillagesOf, type VillageSummary } from '../src/api/villora';
+import { useMandals, useVillagesOf, type VillageSummary } from '../src/api/oorsabha';
 import { AppText } from '../src/components/AppText';
 import { Badge } from '../src/components/Badge';
 import { Button } from '../src/components/Button';

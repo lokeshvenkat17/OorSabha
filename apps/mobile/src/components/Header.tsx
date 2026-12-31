@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLocalizer } from '../i18n/useLang';
@@ -11,19 +11,6 @@ import { AppText } from './AppText';
 import { Badge } from './Badge';
 import { Icon, type IconName } from './Icon';
 import { Touchable } from './Touchable';
-
-const LOGO = require('../../assets/images/icon.png') as number;
-
-export function BrandMark({ size = 36 }: { size?: number }) {
-  const { t } = useTranslation();
-  return (
-    <Image
-      source={LOGO}
-      accessibilityLabel={t('a11y.logo')}
-      style={{ width: size, height: size, borderRadius: size * 0.24 }}
-    />
-  );
-}
 
 /** Opens village selection in "switch" mode. Shows which village the screen is about. */
 function VillageSwitcher() {
@@ -92,7 +79,6 @@ export function TopBar() {
       <View style={[styles.bar, { paddingHorizontal: bp === 'compact' ? spacing.lg : spacing.xl }]}>
         <View style={[styles.barInner, { maxWidth: contentMaxWidth(bp) }]}>
           <View style={styles.brand}>
-            <BrandMark size={40} />
             <View style={{ flexShrink: 1 }}>
               <View style={styles.brandRow}>
                 <AppText variant="title" color={colors.primary}>

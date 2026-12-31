@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Villora",
+    "name": "OorSabha",
     "tagline": "Your village · Your people · Always connected"
   },
   "languages": {
@@ -27,13 +27,12 @@
     "more": "More"
   },
   "a11y": {
-    "logo": "Villora logo",
     "switchVillage": "Switch village. Current village: {{village}}",
     "viewDetails": "View details: {{title}}",
     "unreadNotification": "Unread"
   },
   "welcome": {
-    "title": "Welcome to Villora",
+    "title": "Welcome to OorSabha",
     "subtitle": "Notices, events and daily needs for your village, in one place.",
     "languagePrompt": "Choose your language",
     "start": "Get started",
@@ -205,7 +204,7 @@
     "events": "Events",
     "language": "Language",
     "switchVillage": "Switch village",
-    "about": "About Villora",
+    "about": "About OorSabha",
     "reset": "Reset this device",
     "resetHelp": "This clears your language, village and drafts on this device.",
     "resetConfirm": "Reset",
@@ -218,8 +217,8 @@
     "delivery": "Delivery partner sign-in"
   },
   "about": {
-    "title": "About Villora",
-    "intro": "Villora is in preview for Narayanavanam and Nagari mandals. Village names and codes come from the Local Government Directory (LGD).",
+    "title": "About OorSabha",
+    "intro": "OorSabha is in preview for Narayanavanam and Nagari mandals. Village names and codes come from the Local Government Directory (LGD).",
     "local": "Drafts and your language choice are stored on this device.",
     "simulatedTitle": "Not available yet",
     "simulated": {
@@ -251,7 +250,7 @@
     "title": "Sign in",
     "previewBadge": "Local preview",
     "notice": "Preview sign-in does not verify a real phone number. No SMS is sent; use the test number and code set up on this computer.",
-    "unavailable": "Sign-in is not available: this app cannot reach the Villora server.",
+    "unavailable": "Sign-in is not available: this app cannot reach the OorSabha server.",
     "checking": "Checking whether you are signed in…",
     "signedIn": "Signed in",
     "since": "Signed in at {{time}}",
@@ -340,7 +339,7 @@
   "seller": {
     "title": "My shop",
     "signInTitle": "Seller sign-in",
-    "notSeller": "This account is not registered as a seller. Ask Villora to register your shop.",
+    "notSeller": "This account is not registered as a seller. Ask OorSabha to register your shop.",
     "orders": "Orders",
     "products": "Products",
     "noOrders": "No orders yet.",
@@ -358,7 +357,7 @@
     "unavailable": "Not available",
     "save": "Save",
     "cancel": "Cancel",
-    "commission": "Villora commission: {{percent}}% of each delivered order",
+    "commission": "OorSabha commission: {{percent}}% of each delivered order",
     "invalid": "Check the name, unit and price.",
     "changed": "This changed elsewhere. It has been refreshed; try again.",
     "signOut": "Sign out",

@@ -143,7 +143,7 @@ try {
   // Seller portal: separate entry, accept the order.
   await b.goto(`${BASE}/seller`);
   await signIn(SELLER_PHONE);
-  await b.waitForText('Villora commission: 5%');
+  await b.waitForText('OorSabha commission: 5%');
   check('seller portal opens for a registered seller', await b.hasText('Accept'));
   await b.shot(S('08-seller'));
   await b.clickText('Accept');

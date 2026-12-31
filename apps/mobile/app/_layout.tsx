@@ -5,9 +5,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { BrandMark } from '../src/components/Header';
+import { AppText } from '../src/components/AppText';
 import { ContentProvider } from '../src/data/ContentProvider';
 import { DemoStateProvider, useDemo } from '../src/state/DemoStateProvider';
 import { colors } from '../src/theme/tokens';
@@ -19,6 +20,7 @@ const queryClient = new QueryClient();
  * /events must land on /events). While stored state and the icon font load, a loading view covers it.
  */
 function Shell() {
+  const { t } = useTranslation();
   const { ready } = useDemo();
   const [fontsLoaded, fontError] = useFonts(Ionicons.font);
   const loaded = ready && (fontsLoaded || fontError);
@@ -30,7 +32,9 @@ function Shell() {
       />
       {loaded ? null : (
         <View style={[StyleSheet.absoluteFill, styles.loading]}>
-          <BrandMark size={72} />
+          <AppText variant="title" color={colors.primary}>
+            {t('app.name')}
+          </AppText>
         </View>
       )}
     </>

@@ -20,7 +20,7 @@ public sealed class HostedPreviewTests : IDisposable
     public HostedPreviewTests()
     {
         Directory.CreateDirectory(Path.Combine(_webRoot, "_expo", "static", "js"));
-        File.WriteAllText(Path.Combine(_webRoot, "index.html"), "<!doctype html><title>Villora</title>");
+        File.WriteAllText(Path.Combine(_webRoot, "index.html"), "<!doctype html><title>OorSabha</title>");
         File.WriteAllText(Path.Combine(_webRoot, "_expo", "static", "js", "app-abc123.js"), "console.log(1)");
     }
 

@@ -69,7 +69,7 @@ public static class AuthEndpoints
         auth.MapPost("/external/exchange", ExchangeNativeAsync)
             .RequireRateLimiting(RateLimitingSetup.AuthExchange)
             .WithName("ExchangeProofNative")
-            .WithSummary("Native apps: exchange a provider proof for a Villora session")
+            .WithSummary("Native apps: exchange a provider proof for an OorSabha session")
             .Produces<NativeSessionResponse>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);

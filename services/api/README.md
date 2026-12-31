@@ -1,4 +1,4 @@
-# Villora API
+# OorSabha API
 
 ASP.NET Core on .NET 10, modular monolith (ADR 0001). See the [setup guide](../../docs/operations/local-setup.md).
 

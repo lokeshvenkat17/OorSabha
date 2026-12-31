@@ -24,7 +24,7 @@ public static class GeographyReader
     // prominently acknowledged when published. https://lgdirectory.gov.in/copyRightPolicy.do
     public const string Attribution =
         "Source: Local Government Directory (LGD), Ministry of Panchayati Raj, Government of India " +
-        "(https://lgdirectory.gov.in). Selected areas, reformatted by Villora. Not endorsed by the Government of India.";
+        "(https://lgdirectory.gov.in). Selected areas, reformatted by OorSabha. Not endorsed by the Government of India.";
     public const string GramPanchayatBodyType = "gramPanchayat";
     public const string UnknownExtent = "unknown";
     public const string SubdistrictUnitType = "subdistrict";

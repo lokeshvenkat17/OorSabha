@@ -1,4 +1,4 @@
-import { useVillage, type VillageDetail } from '../api/villora';
+import { useVillage, type VillageDetail } from '../api/oorsabha';
 import type { Village } from '../data/types';
 import type { LocalizedText } from '../i18n/localized';
 import { useLang } from '../i18n/useLang';
