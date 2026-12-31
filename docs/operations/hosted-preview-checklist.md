@@ -47,3 +47,5 @@ For each cell record EN and TE result, client/device, date and redacted evidence
 | Tested on device | Device alias / HTTPS backend / date / EN + TE matrix results / unresolved defects |
 
 **Optional staff gate — Pending (owner and named operator; after HTTPS and controlled migrations):** verify key custody, private file permissions and backup; authorize the first individual out of band; bootstrap and confirm exactly once using the [staff guide](../../services/api/STAFF-ACCESS.md). Record only approval ticket, timestamp and redacted outcome. Staff access is not required for ordinary resident or Daily Needs tests.
+
+**Pending before enabling the new administrative functions:** verify controlled migrations, pilot lifecycle on the actual HTTPS origin, independent office-contact reviewer, redacted audit scope, and a viable independent-custody succession or recovery procedure. No hosted actor or key has been provisioned by this sprint.

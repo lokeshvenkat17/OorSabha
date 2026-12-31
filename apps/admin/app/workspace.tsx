@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRef, useState, type FormEvent } from 'react';
 import type { components } from '@villora/api-client';
 import { sessionClient, staffPostOptions } from './session';
+import { AuditPanel } from './audit';
 import { Contacts } from './contacts';
 import { workspaceCopy } from './workspace-copy';
 
@@ -83,6 +84,7 @@ export function Workspace(props: Props) {
             villageId={choice}
             lostScope={lostScope}
           />
+          <AuditPanel key={`audit:${choice}`} {...props} villageId={choice} lostScope={lostScope} />
           <Contacts
             key={`contacts:${choice}`}
             {...props}

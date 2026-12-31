@@ -17,3 +17,10 @@ The English/Telugu Next editor and resident directory were exercised in six isol
 
 - Source `e0775d9`: real local HTTPS browser → PostgreSQL Platform Admin assignment → Village Admin confirmation/login → scoped public description → revoke with editor open; persisted state and audit matched. [Connected rehearsal](connected-admin.md).
 - Directory: `ReviewedInstitutionalContacts` adds revision history only. Drafts and corrections require a cited government institutional office line; another assigned staff member must review before separate publication. Public pages omit withdrawn, expired or overdue entries. No resident identity lookup, real contact data, migration on a hosted DB or change to LGD. Backend lifecycle and authorization verified with disposable PG19; staff + resident browser workflow tests use intercepted responses. Android bundle exported, not installed.
+
+| Jan 1 checkpoint | Local verification | Release status |
+|---|---|---|
+| Connected administration (`fee8da3` test, source `e0775d9`) | Real HTTPS, browser, operator CLI, PostgreSQL; live revocation denied save, audit reconciled | [Evidence](connected-admin.md); no external release |
+| Reviewed contacts (`93a4c58`, `9f43e87`) | PostgreSQL scope/review/expiry tests; bilingual intercepted UI tests; Hermes export | [CI](https://github.com/lokeshvenkat17/OorSabha/actions/runs/53047683263); not device verified |
+| Lifecycle and staff audit | Fresh/upgrade and concurrent authorization tests. Lifecycle and paged redacted audit panels tested with simulated browser responses, both screen sizes and languages | No hosted state changed |
+| Platform succession | Operator-only two independently signed requests for one transfer, replay/stale denial, atomic replacement, immediate prior-session denial. Core exercised with temporary keys and disposable PostgreSQL | Linux pinned-key custody and independent human authorization not provisioned. Disabled without pins |

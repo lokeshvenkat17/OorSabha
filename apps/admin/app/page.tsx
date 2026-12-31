@@ -6,6 +6,8 @@ import { Assignments, type SavedAttempt } from './assignments';
 import { managementCopy } from './management-copy';
 import { checkAccess, sessionClient, staffPostOptions } from './session';
 
+import { CommunityLifecycle } from './community-lifecycle';
+import { PlatformAudit } from './platform-audit';
 import { Workspace } from './workspace';
 function Portal() {
   const [lang, setLang] = useState<keyof typeof copy>('en');
@@ -91,6 +93,17 @@ function Portal() {
       setBusy(false);
     }
   }
+  const platformPanel = {
+    lang,
+    freshUntil,
+    blocked: busy || formOpen,
+    reauth: () => {
+      setFreshUntil(0);
+      setChallenge(true);
+      window.scrollTo(0, 0);
+    },
+    checkSession: () => void access.refetch(),
+  };
   return (
     <main>
       <header>
@@ -233,22 +246,20 @@ function Portal() {
         />
       )}
       {session?.kind === 'staff' && session.role === 'PlatformAdmin' && (
-        <Assignments
-          key={session.name}
-          lang={lang}
-          saved={saved?.actor === session.name ? saved : null}
-          remember={(v) => save(v ? { actor: session.name, ...v } : null)}
-          freshUntil={freshUntil}
-          blocked={busy || formOpen}
-          reauth={() => {
-            setFreshUntil(0);
-            setChallenge(true);
-            window.scrollTo(0, 0);
-          }}
-          checkSession={() => {
-            void access.refetch();
-          }}
-        />
+        <>
+          <Assignments
+            key={session.name}
+            {...platformPanel}
+            saved={saved?.actor === session.name ? saved : null}
+            remember={(v) => save(v ? { actor: session.name, ...v } : null)}
+          />
+          <CommunityLifecycle
+            key={`lifecycle:${session.name}`}
+            actor={session.name}
+            {...platformPanel}
+          />
+          <PlatformAudit key={`audit:${session.name}`} actor={session.name} {...platformPanel} />
+        </>
       )}
       {/* Separate Expo export, outside the Next base path. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
