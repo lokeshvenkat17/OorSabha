@@ -1,6 +1,6 @@
 # Dependency review · 31 December 2026 UTC
 
-Read-only snapshot of [lokeshvenkat17/Villora](https://github.com/lokeshvenkat17/Villora): 12 open PRs against `main`, no open issues. Latest main CI [53011073451](https://github.com/lokeshvenkat17/Villora/actions/runs/53011073451) at `fc23ae9`: backend/OpenAPI, TypeScript, secret scan and hosted-image build passed. This is not a re-test of any PR.
+Read-only snapshot of [lokeshvenkat17/Villora](https://github.com/lokeshvenkat17/Villora): 12 open PRs against `main`, no open issues. Latest main CI [53026806515](https://github.com/lokeshvenkat17/Villora/actions/runs/53026806515) at `6b2f433`: backend/OpenAPI, TypeScript, secret scan and hosted-image build passed. This is not a re-test of any PR.
 
 ## Open PRs
 
@@ -11,19 +11,19 @@ Diffs are against each PR's base; the linked CI run is the check rollup observed
 | 1 | CI and APK workflows: setup-node SHA `949feb2` → `8fccf15` (7.1.0 → 7.2.0) | ✓/✗/— · [48597973591](https://github.com/lokeshvenkat17/Villora/actions/runs/48597973591) | Refresh pinned-action candidate. T failed the historical audit (2 high, 1 critical), not Node setup. No APK check. |
 | 3 | Admin, mobile and API client TypeScript ~6.0.3 → ~7.1.2 plus JS lock | ✓/✗/✗ · [53009483202](https://github.com/lokeshvenkat17/Villora/actions/runs/53009483202) | Block major: API client generation fails reading `createKeywordTypeNode` in both T and I. Coordinate generator support first. |
 | 4 | Mobile react-native-screens ~4.30.1 → ~4.31.0 plus lock | ✓/✓/— · [49488056911](https://github.com/lokeshvenkat17/Villora/actions/runs/49488056911) | Hold for Expo compatibility: installed SDK expects ~4.30.1. Green JS checks do not test native navigation. |
-| 5 | Both apps react-dom 19.3.0 → 19.3.1 plus lock; no React bump | ✓/✓/✗ · [53009506560](https://github.com/lokeshvenkat17/Villora/actions/runs/53009506560) | Coordinate React/renderer and Expo (expects 19.3.0); recheck image. Observed image failure was .NET migration analyzer CA1861, not a renderer diagnostic. |
+| 5 | Both apps react-dom 19.3.0 → 19.3.1 plus lock; no React bump | ✓/✓/✓ · [53025234046](https://github.com/lokeshvenkat17/Villora/actions/runs/53025234046) | Coordinate React/renderer and Expo (expects 19.3.0). The refreshed image passes; CI does not establish runtime renderer compatibility. |
 | 6 | Both apps ESLint ^9.39.5 → ^10.17.0 plus lock | ✓/✗/✗ · [53009477940](https://github.com/lokeshvenkat17/Villora/actions/runs/53009477940) | Block major: mobile lint rule `react/display-name` calls missing `getFilename`; I separately failed on CA1861. Update compatible configs/plugins together. |
 | 7 | Root Prettier 3.10.1 → 3.10.2 plus lock | ✓/✓/— · [49488046099](https://github.com/lokeshvenkat17/Villora/actions/runs/49488046099) | Low-risk dev patch candidate; recheck format on current main. |
 | 8 | Local dotnet-ef tool manifest only: 10.0.15 → 11.0.1, reformats commands array | ✓/✗/— · [48598366954](https://github.com/lokeshvenkat17/Villora/actions/runs/48598366954) | Defer major; keep CLI aligned with EF 10. T failed format on that manifest. |
 | 9 | Central MVC.Testing 10.0.15 → 10.0.16 and integration-test lock | ✓/✗/— · [48598596866](https://github.com/lokeshvenkat17/Villora/actions/runs/48598596866) | Test-only patch candidate; backend passed, T failed historical audit (2 high, 1 critical). Refresh locks/checks. |
 | 10 | Central AspNetCore.OpenApi 10.0.15 → 10.0.16 and API lock only | ✗/✗/— · [48598807661](https://github.com/lokeshvenkat17/Villora/actions/runs/48598807661) | Repair before merge: NU1004 in dependent test projects on locked restore; regenerate solution locks, check contract. T also failed historical audit. |
-| 11 | Central EF Core, Design, Relational, Abstractions 10.0.15 → 10.0.16 and eight API/module/test locks | ✓/✓/— · [49483614697](https://github.com/lokeshvenkat17/Villora/actions/runs/49483614697) | Coordinated EF 10 patch candidate; rerun locked restore and integration tests on refreshed base. |
+| 11 | Central EF Core, Design, Relational, Abstractions 10.0.15 → 10.0.16 and nine API/module/test locks | ✓/✓/✓ · [53024582765](https://github.com/lokeshvenkat17/Villora/actions/runs/53024582765) | Coordinated EF 10 patch candidate; rerun locked restore and integration tests on refreshed base. |
 | 12 | Central ApiDescription.Server 10.0.15 → 11.0.1 and API lock | ✗/✗/— · [48599211829](https://github.com/lokeshvenkat17/Villora/actions/runs/48599211829) | Defer major on .NET 10: OpenAPI build's `dotnet-getdocument` failed (MSB3073); T separately failed historical audit. |
 | 14 | CI only: oasdiff breaking-action SHA `14ca700` → `3fe3c9d` (0.2.1 → 0.2.8) | ✓/✗/— · [51510218090](https://github.com/lokeshvenkat17/Villora/actions/runs/51510218090) | Refresh pinned-action patch candidate. Backend passed; T failed historical audit (1 high, GHSA-wp8c-jm64-5g84). |
 
 ## Local pnpm inventory
 
-Node 24.22.3, pnpm 12.21.0. `pnpm audit --json`: 1,160 dependencies, **10 moderate, 4 low**, none high/critical. `pnpm audit --prod --json`: 619 dependencies, **3 moderate**, none low/high/critical. `pnpm audit --audit-level high` exited 0. Only minimatch 10.2.6 (not 9.0.9) and ua-parser-js 1.0.41 appear in the production-only findings. Counts are package/advisory entries (one GHSA names two packages), not counts of affected end users. Dependency presence does not establish that a code path runs on a device or server.
+Earlier local snapshot (not rerun during GitHub preflight). Node 24.22.3, pnpm 12.21.0. `pnpm audit --json`: 1,160 dependencies, **10 moderate, 4 low**, none high/critical. `pnpm audit --prod --json`: 619 dependencies, **3 moderate**, none low/high/critical. `pnpm audit --audit-level high` exited 0. Only minimatch 10.2.6 (not 9.0.9) and ua-parser-js 1.0.41 appear in the production-only findings. Counts are package/advisory entries (one GHSA names two packages), not counts of affected end users. Dependency presence does not establish that a code path runs on a device or server.
 
 | Package/version reported (full graph) | GHSA | Severity | Patched floor reported | Triage |
 |---|---|---|---|---|

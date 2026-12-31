@@ -1,0 +1,26 @@
+# Repository rename preflight · 31 December 2026, 20:21 UTC
+
+**Hold for owner verification. External integration absence cannot be confirmed.** This was a read-only GitHub inspection using only the active personal account `lokeshvenkat17`. No rename, account switch, settings change, workflow dispatch or deployment.
+
+| Check | Observed |
+|---|---|
+| Source | Public `lokeshvenkat17/Villora`, repository ID `1441131993` (node `R_kgDOVeXt2Q`); authenticated viewer has admin permission. Local origin identifies the same repository. |
+| Branches | Default `main` at `6b2f43387e828db59e864611a3e4603b6f9ad63d`, matching local HEAD. GitHub listed 13 branches: `main` and the head branches of the 12 open Dependabot PRs. All reported unprotected; no repository rulesets returned. |
+| Target | Authenticated lookup of `lokeshvenkat17/OorSabha` returned 404. No repository visible at that slug; this does not reserve it or guarantee GitHub will accept it. |
+| Repository integrations | 0 deploy keys, 0 repository webhooks, 0 GitHub deployments, 0 environments; Pages disabled. `GET /user/installations` returned 403, so installed Apps and their repository access are unknown. No alternate credentials used. A service can pull a public repo without any GitHub deployment record or hook. |
+| Actions | Three active workflows: CI (PRs and pushes to `main`), Android preview APK (manual), Dependabot Updates (GitHub-managed). Neither checked-in workflow hardcodes the source slug; checkout uses the triggering repository and external actions are SHA-pinned. `render.yaml` selects `main`, auto-deploy off; it does not prove a live provider binding. |
+
+**References to revisit only after an approved rename:** `docs/operations/local-setup.md:47` (clone), `android-apk.md:32–35` (operator commands), `hosted-preview.md:16,112,154` (provider selection and runbook). Links in `dependency-review.md`, `village-access-verification.md` and the rename history in `rebranding-inventory.md` identify the evidence as recorded. No old-slug reference found in tracked automation. Outside callers, mirrors and provider configuration were not inspected.
+
+**Phase 1 evidence.** [Resident access CI](https://github.com/lokeshvenkat17/Villora/actions/runs/53023932317) at `a5b126e` passed 257 backend and 80 mobile Jest tests. [Operations entry CI](https://github.com/lokeshvenkat17/Villora/actions/runs/53024926304) at `1ea749f` passed. [Current main CI](https://github.com/lokeshvenkat17/Villora/actions/runs/53026806515) at `6b2f433` passed backend/OpenAPI (258 succeeded, none skipped or failed), TypeScript (80/80 mobile tests), secret scan and preview image build. Image CI is not a hosted deployment.
+
+**APK: built only.** [Manual main run 53024289898](https://github.com/lokeshvenkat17/Villora/actions/runs/53024289898) built commit `a5b126e`, versionCode 3, for the emulator API `http://10.0.2.2:5080`. Debug-signed; public signer SHA-256 `fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c`. Artifact `oorsabha-preview-apk` listed and unexpired at inspection. No installation or device-test evidence; not a current-main or hosted-release APK.
+
+**Dependencies.** Inspected the changed files, dependency diffs and reported head checks for all 12 open PRs against `main`. [Per-PR decisions](dependency-review.md#open-prs): #4, #5, #7 and #11 passed every reported check; the other eight have failures. Green does not establish Expo compatibility or current-main integration. Nothing merged or rerun.
+
+## Owner checks before any rename (view only)
+
+1. In GitHub, confirm the avatar menu shows `lokeshvenkat17`. Open **Settings → Applications → Installed GitHub Apps** ([personal installations](https://github.com/settings/installations)). For each app, open **Configure → Repository access**. Record the app name if **All repositories** or **Only select repositories** includes `Villora`. Do not save or change access. Also review **Authorized GitHub Apps** and **Authorized OAuth Apps** for provider connections; authorization alone does not identify which repository a service uses.
+2. Open **lokeshvenkat17/Villora → Settings → Integrations → GitHub Apps** and compare with the personal list. Under **Settings**, recheck **Webhooks**, **Deploy keys**, **Environments** and **Pages**. If a page is unavailable, record it as unknown. Do not install an app, grant scopes, reveal values or send a test delivery.
+3. Ask the owner of each external service, including Render, to inspect its existing configuration. For Render: **Dashboard → existing service → Settings → Build & Deploy**; record only source repository, branch and auto-deploy setting. Check any linked Blueprint source too. If no service is visible, record the workspace checked rather than assuming none exists elsewhere. Confirm external CI, badges, mirrors and consumers with their owners; GitHub cannot enumerate anonymous consumers.
+4. Immediately before a separately approved change, open **repository Settings → General → Repository name**, check the exact spelling `OorSabha` and any availability warning without clicking **Rename**. Stop on a collision, unexpected binding or unresolved owner decision. The [rename runbook](rebranding-inventory.md#github-rename-runbook--future-owner-action-only) is for a separately authorized operation.
