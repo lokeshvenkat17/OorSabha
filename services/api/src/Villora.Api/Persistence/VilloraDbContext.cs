@@ -21,6 +21,7 @@ public sealed class VilloraDbContext(DbContextOptions<VilloraDbContext> options)
         // Cross-module foreign keys belong to the composition root.
         modelBuilder.Entity<VillageStaff>().HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<VillageDescription>().HasOne<RevenueVillage>().WithMany().HasForeignKey(x => x.VillageId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Villora.Modules.Directory.ContactRevision>().HasOne<RevenueVillage>().WithMany().HasForeignKey(x => x.VillageId).OnDelete(DeleteBehavior.Restrict);
         var admins = modelBuilder.Entity<VillageAdmin>();
         admins.HasOne<User>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Restrict);
         admins.HasOne<RevenueVillage>().WithMany().HasForeignKey(a => a.VillageId).OnDelete(DeleteBehavior.Restrict);

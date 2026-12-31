@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Villora.Api.DirectoryContacts;
 using Villora.Api.Hosting;
 using Villora.Api.Identity;
 
@@ -39,6 +40,7 @@ internal static class StaffEndpoints
         });
         group.MapVillageAdminEndpoints();
         group.MapVillageWorkspace(v1);
+        group.MapContacts(v1);
         static async Task<IResult> Login(StaffLogin input, StaffAccess staff, HttpContext http, bool village, CancellationToken ct)
         {
             if (!StaffCommand.IsIdentifier(input.Name) || input.Password is not { Length: > 0 and <= 128 }

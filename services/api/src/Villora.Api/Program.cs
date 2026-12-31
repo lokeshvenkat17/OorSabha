@@ -54,6 +54,7 @@ builder.Services.AddVillageSelection();
 builder.Services.AddVilloraIdentity();
 builder.Services.AddScoped<VillageStaffScope>();
 builder.Services.AddScoped<StaffAccess>();
+builder.Services.AddScoped<Villora.Api.DirectoryContacts.ContactService>();
 builder.Services.AddScoped<VillageAdminManagement>();
 builder.Services.AddScoped<Villora.Modules.Commerce.Application.CommerceService>();
 // Malformed or unknown-field JSON is a 400 problem in every environment, never a developer exception page.
