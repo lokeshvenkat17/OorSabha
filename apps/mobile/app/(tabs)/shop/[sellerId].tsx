@@ -1,9 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Redirect, useLocalSearchParams, usePathname, useRouter } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TextInput, View } from 'react-native';
-import { fetchMe, meKey } from '../../../src/api/account';
+import type { Me } from '../../../src/api/account';
 import {
   newIdempotencyKey,
   placeOrder,
@@ -20,9 +20,10 @@ import { EmptyState, PageHeader } from '../../../src/components/Sections';
 import { SignInPanel, inputStyle } from '../../../src/components/SignInPanel';
 import { Touchable } from '../../../src/components/Touchable';
 import { useLang } from '../../../src/i18n/useLang';
-import { useDemo } from '../../../src/state/DemoStateProvider';
+import { useVillageContext } from '../../../src/state/VillageContext';
 import { colors, radii, spacing } from '../../../src/theme/tokens';
 
+import { VillageStatus } from '../../../src/components/VillageStatus';
 type Cart = Record<string, number>;
 
 function Stepper({
@@ -73,16 +74,71 @@ function Stepper({
  * total when the order is placed. The idempotency key lives for one checkout, so a retried tap cannot double-order.
  */
 export default function ShopScreen() {
+  const { sellerId, name } = useLocalSearchParams<{ sellerId: string; name?: string }>();
+  // A hidden tab must not retain a checkout (including address and contact fields).
+  const path = usePathname();
+  return path === `/shop/${sellerId}` ? (
+    <ShopSession key={sellerId} sellerId={sellerId} name={name} />
+  ) : null;
+}
+type Handoff = { actor: string; signedInAt: string; villageId: string; cart: Cart | null };
+function ShopSession({ sellerId, name }: { sellerId: string; name?: string }) {
+  const { actor, signedInAt, villageId, error, loading, retry } = useVillageContext();
+  const [draft, setDraft] = useState<Handoff | null>(null);
+  const resumed = draft && draft.actor === actor && draft.signedInAt === signedInAt ? draft : null;
+  if (error || (loading && !resumed)) return <VillageStatus failed={error} retry={retry} />;
+  const deliveryVillage = resumed?.villageId ?? villageId;
+  if (!deliveryVillage) return <Redirect href={actor ? '/village' : '/welcome'} />;
+  return (
+    <Shop
+      key={JSON.stringify([actor, signedInAt, deliveryVillage])}
+      sellerId={sellerId}
+      name={name}
+      villageId={deliveryVillage}
+      signedIn={!!actor}
+      initialCart={resumed?.cart ?? undefined}
+      checkoutComplete={resumed?.cart === null}
+      onPlaced={() => {
+        if (resumed)
+          setDraft((current) => (current === resumed ? { ...resumed, cart: null } : current));
+      }}
+      onHandoff={(account, cart) => {
+        setDraft({
+          actor: account.id,
+          signedInAt: account.signedInAt,
+          villageId: deliveryVillage,
+          cart,
+        });
+      }}
+    />
+  );
+}
+function Shop({
+  sellerId,
+  name,
+  villageId,
+  signedIn,
+  initialCart,
+  checkoutComplete,
+  onPlaced,
+  onHandoff,
+}: {
+  sellerId: string;
+  name?: string;
+  villageId: string;
+  signedIn: boolean;
+  initialCart?: Cart;
+  checkoutComplete: boolean;
+  onPlaced: () => void;
+  onHandoff: (account: Me, cart: Cart) => void;
+}) {
   const { t } = useTranslation();
   const lang = useLang();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { sellerId, name } = useLocalSearchParams<{ sellerId: string; name?: string }>();
-  const { state } = useDemo();
   const products = useProducts(sellerId);
-  const me = useQuery({ queryKey: meKey, queryFn: fetchMe, retry: false });
-  const [cart, setCart] = useState<Cart>({});
-  const [checkingOut, setCheckingOut] = useState(false);
+  const [cart, setCart] = useState<Cart>(initialCart ?? {});
+  const [checkingOut, setCheckingOut] = useState(!!initialCart);
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
   const [note, setNote] = useState('');
@@ -106,7 +162,7 @@ export default function ShopScreen() {
       placeOrder(
         {
           sellerId,
-          villageId: state.villageId ?? '',
+          villageId,
           items: lines.map(([productId, quantity]) => ({ productId, quantity })),
           deliveryAddress: address,
           contactPhone: phone,
@@ -116,6 +172,7 @@ export default function ShopScreen() {
       ),
     onSuccess: async (result) => {
       if (result.ok) {
+        onPlaced();
         setPlacedId(result.data.id);
         setCart({});
         setCheckingOut(false);
@@ -139,7 +196,7 @@ export default function ShopScreen() {
   return (
     <Screen>
       <PageHeader title={name ?? t('dn.title')} back={{ fallback: '/home' }} />
-      {placedId ? (
+      {placedId || checkoutComplete ? (
         <Card stripe={colors.primary}>
           <AppText accessibilityLiveRegion="polite" weight="600">
             {t('dn.placed')}
@@ -152,7 +209,7 @@ export default function ShopScreen() {
         </Card>
       ) : null}
 
-      {products.isPending ? (
+      {checkoutComplete ? null : products.isPending ? (
         <AppText accessibilityLiveRegion="polite">{t('common.loading')}</AppText>
       ) : products.isError ? (
         <Card>
@@ -207,7 +264,7 @@ export default function ShopScreen() {
       ) : null}
 
       {checkingOut && count > 0 ? (
-        me.data ? (
+        signedIn ? (
           <Card>
             <AppText variant="heading" accessibilityRole="header">
               {t('dn.cartSummary', { count, total: rupees(total, lang) })}
@@ -277,7 +334,7 @@ export default function ShopScreen() {
         ) : (
           <>
             <AppText>{t('dn.signInToOrder')}</AppText>
-            <SignInPanel />
+            <SignInPanel onSignedIn={(account) => onHandoff(account, Object.fromEntries(lines))} />
           </>
         )
       ) : null}

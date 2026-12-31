@@ -2,7 +2,7 @@ import { useVillage, type VillageDetail } from '../api/oorsabha';
 import type { Village } from '../data/types';
 import type { LocalizedText } from '../i18n/localized';
 import { useLang } from '../i18n/useLang';
-import { useDemo } from './DemoStateProvider';
+import { useVillageContext } from './VillageContext';
 
 type Named = { officialName: string; displayName: string; nameLanguage: string };
 
@@ -29,8 +29,8 @@ export function toVillage(detail: VillageDetail, lang: string): Village {
  * grants nothing (the selected village is never authority).
  */
 export function useSelectedVillage(): Village | undefined {
-  const { state } = useDemo();
+  const { villageId } = useVillageContext();
   const lang = useLang();
-  const query = useVillage(state.villageId);
+  const query = useVillage(villageId);
   return query.data ? toVillage(query.data, lang) : undefined;
 }

@@ -1,3 +1,4 @@
+import { timedFetch } from './timedFetch';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
@@ -11,6 +12,7 @@ const base = (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').trim().replace(/\/+$/,
 
 type Access = { key: string; expiresAt: number };
 let access: Access | null = null;
+let signingOut = false;
 let refreshing: Promise<boolean> | null = null;
 
 type NativeSessionResponse = { accessToken: string; expiresIn: number; refreshToken: string };
@@ -28,7 +30,7 @@ export async function clear(): Promise<void> {
 
 /** Exchanges a one-use sign-in proof for a session. */
 export async function exchange(proof: string): Promise<boolean> {
-  const response = await fetch(`${base}/api/v1/auth/external/exchange`, {
+  const response = await timedFetch(`${base}/api/v1/auth/external/exchange`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ externalToken: proof }),
@@ -40,11 +42,12 @@ export async function exchange(proof: string): Promise<boolean> {
 
 /** Rotates both keys. A spent or revoked refresh key ends the session on this device. Serialized. */
 export function refresh(): Promise<boolean> {
+  if (signingOut) return Promise.resolve(false);
   refreshing ??= (async () => {
     try {
       const refreshToken = await SecureStore.getItemAsync(REFRESH_KEY);
       if (!refreshToken) return false;
-      const response = await fetch(`${base}/api/v1/auth/sessions/refresh`, {
+      const response = await timedFetch(`${base}/api/v1/auth/sessions/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ refreshToken }),
@@ -72,15 +75,23 @@ export async function accessKey(): Promise<string | null> {
 }
 
 export async function signOut(): Promise<void> {
-  const key = access?.key;
+  signingOut = true;
   try {
+    await refreshing;
+    const key = access?.key;
     if (key) {
-      await fetch(`${base}/api/v1/auth/sessions/current`, {
+      await timedFetch(`${base}/api/v1/auth/sessions/current`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${key}` },
       });
     }
+  } catch {
+    // Even offline, forget the native credentials on this device.
   } finally {
-    await clear();
+    try {
+      await clear();
+    } finally {
+      signingOut = false;
+    }
   }
 }

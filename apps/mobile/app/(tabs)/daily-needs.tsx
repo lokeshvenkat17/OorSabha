@@ -9,7 +9,7 @@ import { Icon } from '../../src/components/Icon';
 import { CardGrid, Screen } from '../../src/components/Layout';
 import { EmptyState, PageHeader } from '../../src/components/Sections';
 import { useLocalizer } from '../../src/i18n/useLang';
-import { useDemo } from '../../src/state/DemoStateProvider';
+import { useVillageContext } from '../../src/state/VillageContext';
 import { useSelectedVillage } from '../../src/state/useSelectedVillage';
 import { colors, spacing } from '../../src/theme/tokens';
 
@@ -17,10 +17,10 @@ import { colors, spacing } from '../../src/theme/tokens';
 export default function DailyNeedsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { state } = useDemo();
+  const { villageId } = useVillageContext();
   const village = useSelectedVillage();
   const localize = useLocalizer();
-  const sellers = useSellers(state.villageId);
+  const sellers = useSellers(villageId);
   const mandal = village ? localize(village.subdistrict).text : '';
 
   return (

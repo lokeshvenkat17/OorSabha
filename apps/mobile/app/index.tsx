@@ -1,10 +1,8 @@
 import { Redirect } from 'expo-router';
-
-import { useDemo } from '../src/state/DemoStateProvider';
-
-/** Entry point: first-time visitors go through the welcome flow, returning ones land on Home. */
+import { useVillageContext } from '../src/state/VillageContext';
+import { VillageStatus } from '../src/components/VillageStatus';
 export default function Index() {
-  const { state, ready } = useDemo();
-  if (!ready) return null;
-  return <Redirect href={state.onboarded && state.villageId ? '/home' : '/welcome'} />;
+  const { error, loading, actor, villageId, retry } = useVillageContext();
+  if (loading || error) return <VillageStatus failed={error} retry={retry} />;
+  return <Redirect href={villageId ? '/home' : actor ? '/village' : '/welcome'} />;
 }

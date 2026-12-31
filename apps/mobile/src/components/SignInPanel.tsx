@@ -2,7 +2,15 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TextInput, View } from 'react-native';
-import { meKey, startChallenge, verifyAndSignIn, type SignInError } from '../api/account';
+import { clearSessionCache } from '../api/useSignOut';
+import {
+  fetchMe,
+  type Me,
+  meKey,
+  startChallenge,
+  verifyAndSignIn,
+  type SignInError,
+} from '../api/account';
 import { colors, fontSizes, radii, spacing } from '../theme/tokens';
 import { AppText } from './AppText';
 import { Badge } from './Badge';
@@ -13,7 +21,13 @@ import { Card } from './Card';
  * Phone and code sign-in, shared by residents, sellers and delivery partners. Which dashboard opens afterwards is
  * decided by the server's seller/agent records, never by which screen was used.
  */
-export function SignInPanel({ title }: { title?: string }) {
+export function SignInPanel({
+  title,
+  onSignedIn,
+}: {
+  title?: string;
+  onSignedIn?: (me: Me) => void;
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [phone, setPhone] = useState('');
@@ -43,8 +57,18 @@ export function SignInPanel({ title }: { title?: string }) {
       setChallengeId(null);
       setCode('');
       // Everything that depends on who is signed in is refetched.
-      await queryClient.invalidateQueries({ queryKey: ['session'] });
-      await queryClient.invalidateQueries({ queryKey: meKey });
+      await clearSessionCache(queryClient);
+      if (onSignedIn) {
+        // Bind an explicit checkout to the verified session before observers render the new actor.
+        try {
+          const account = await fetchMe();
+          if (account) onSignedIn(account);
+          queryClient.setQueryData(meKey, account);
+        } catch {
+          // No confirmed actor: do not transfer the cart. Restore the normal account/error state.
+          await queryClient.invalidateQueries({ queryKey: meKey });
+        }
+      } else await queryClient.invalidateQueries({ queryKey: meKey });
     },
   });
 

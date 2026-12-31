@@ -1,9 +1,10 @@
+import { useSignOut } from '../src/api/useSignOut';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fetchMe, meKey, signOut } from '../src/api/account';
+import { fetchMe, meKey } from '../src/api/account';
 import {
   acceptOrder,
   fetchSellerProfile,
@@ -301,7 +302,6 @@ function Dashboard({ commission }: { commission: number }) {
 /** Seller portal: its own sign-in entry; the dashboard opens only for an active seller record on the server. */
 export default function SellerScreen() {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const me = useQuery({ queryKey: meKey, queryFn: fetchMe, retry: false });
   const profile = useQuery({
     queryKey: [...sellerKey, 'me'],
@@ -310,14 +310,7 @@ export default function SellerScreen() {
     retry: false,
   });
   const insets = useSafeAreaInsets();
-  const leave = useMutation({
-    mutationFn: signOut,
-    onSettled: () => {
-      queryClient.setQueryData(meKey, null);
-      queryClient.removeQueries({ queryKey: ['session'] });
-    },
-  });
-
+  const leave = useSignOut();
   return (
     <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: colors.background }}>
       <Screen>
@@ -348,11 +341,13 @@ export default function SellerScreen() {
         ) : (
           <Dashboard commission={Number(profile.data.commissionBasisPoints)} />
         )}
+        {leave.isError && <AppText>{t('signIn.logoutError')}</AppText>}
         {me.data ? (
           <Button
             label={t('seller.signOut')}
             variant="secondary"
             icon="log-out-outline"
+            disabled={leave.isPending}
             onPress={() => leave.mutate()}
           />
         ) : null}

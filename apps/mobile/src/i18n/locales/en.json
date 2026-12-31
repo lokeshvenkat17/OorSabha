@@ -54,7 +54,17 @@
     "noMatch": "No village matches.",
     "changeMandal": "Change mandal",
     "loadError": "Could not load the villages. Check the connection and try again.",
-    "notMapped": "No gram panchayat mapped in LGD"
+    "notMapped": "No gram panchayat mapped in LGD",
+    "continue": "Continue to village",
+    "checking": "Checking your village selection…",
+    "restoreError": "Could not load your selection. Check your connection and try again.",
+    "residentChoice": "Choose a village to enter its resident community. You can also browse without changing your account village.",
+    "browseNote": "Browsing only. You can view published villages and Daily Needs without joining a community.",
+    "browse": "Browse only",
+    "saving": "Saving your village selection…",
+    "inactive": "Resident access is unavailable for {{name}}. You can still browse this village and Daily Needs.",
+    "saveError": "Could not confirm your selection of {{name}}. Check your connection and try again.",
+    "browsing": "Browsing"
   },
   "home": {
     "importantNotices": "Important notices",
@@ -206,7 +216,7 @@
     "switchVillage": "Switch village",
     "about": "About OorSabha",
     "reset": "Reset this device",
-    "resetHelp": "This clears your language, village and drafts on this device.",
+    "resetHelp": "This signs you out and clears the language, browsing village and drafts on this device. Your account village stays saved.",
     "resetConfirm": "Reset",
     "cancel": "Cancel",
     "signIn": "Sign in",
@@ -267,7 +277,8 @@
       "invalid_code": "That code did not work. Check it and try again.",
       "throttled": "Too many attempts. Wait a few minutes and try again.",
       "unavailable": "Sign-in is not available right now. Try again in a moment."
-    }
+    },
+    "logoutError": "Could not sign out. Check your connection and try again."
   },
   "preview": {
     "badge": "Preview"

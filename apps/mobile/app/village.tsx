@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +12,9 @@ import { CardGrid } from '../src/components/Layout';
 import { LanguageSwitcher } from '../src/components/LanguageSwitcher';
 import { EmptyState, PageHeader } from '../src/components/Sections';
 import { inputStyle } from '../src/components/SignInPanel';
-import { useDemo } from '../src/state/DemoStateProvider';
+import { useVillageContext } from '../src/state/VillageContext';
+import { ApiError } from '../src/api/http';
+import { VillageStatus } from '../src/components/VillageStatus';
 import { contentMaxWidth, useBreakpoint } from '../src/theme/breakpoints';
 import { colors, spacing } from '../src/theme/tokens';
 
@@ -25,11 +27,29 @@ function nameOf(place: { displayName: string }): string {
  * are told apart by their LGD code. The choice only sets what the app shows; it grants nothing.
  */
 export default function VillageScreen() {
+  const ctx = useVillageContext();
+  if (ctx.error || ctx.loading) return <VillageStatus failed={ctx.error} retry={ctx.retry} />;
+  return <Picker key={ctx.actor ?? 'guest'} />;
+}
+function Picker() {
   const { t } = useTranslation();
   const router = useRouter();
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   const switching = mode === 'switch';
-  const { state, actions } = useDemo();
+  const ctx = useVillageContext();
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const busy = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const [saving, setSaving] = useState(false);
+  const [failure, setFailure] = useState<'inactive' | 'saveError' | null>(null);
+  const [attempt, setAttempt] = useState<VillageSummary | null>(null);
+  const [browseMode, setBrowseMode] = useState(false);
   const bp = useBreakpoint();
   const insets = useSafeAreaInsets();
   const mandals = useMandals();
@@ -57,14 +77,34 @@ export default function VillageScreen() {
     return counts;
   }, [villages.data]);
 
-  const choose = (village: VillageSummary) => {
-    if (switching) actions.selectVillage(village.id);
-    else actions.completeOnboarding(village.id);
-    router.replace('/home');
+  const browse = (id: string) => {
+    if (ctx.browse(id)) router.replace('/home');
   };
-
+  const choose = async (village: VillageSummary) => {
+    if (busy.current) return;
+    if (!ctx.actor || browseMode) {
+      browse(village.id);
+      return;
+    }
+    busy.current = true;
+    scroll.current?.scrollTo({ y: 0, animated: false });
+    setSaving(true);
+    setAttempt(village);
+    setFailure(null);
+    try {
+      if ((await ctx.select(village.id)) && mounted.current) router.replace('/home');
+    } catch (err) {
+      if (mounted.current)
+        setFailure(err instanceof ApiError && err.status === 404 ? 'inactive' : 'saveError');
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) await ctx.retry();
+    } finally {
+      busy.current = false;
+      if (mounted.current) setSaving(false);
+    }
+  };
   return (
     <ScrollView
+      ref={scroll}
       style={{ flex: 1, backgroundColor: colors.background }}
       contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}
     >
@@ -78,16 +118,42 @@ export default function VillageScreen() {
         }}
       >
         <PageHeader title={t(switching ? 'village.titleSwitch' : 'village.title')} />
-        <AppText color={colors.textSecondary}>{t('village.subtitle')}</AppText>
+        <AppText color={colors.textSecondary}>
+          {t(ctx.actor && !browseMode ? 'village.residentChoice' : 'village.browseNote')}
+        </AppText>
 
+        {ctx.actor && (
+          <Button
+            variant="secondary"
+            disabled={saving}
+            label={t(browseMode ? 'village.title' : 'village.browse')}
+            onPress={() => {
+              setBrowseMode(!browseMode);
+              setFailure(null);
+            }}
+          />
+        )}
+        {saving && <AppText accessibilityLiveRegion="polite">{t('village.saving')}</AppText>}
+        {failure && attempt && (
+          <Card>
+            <AppText accessibilityLiveRegion="polite">
+              {t(`village.${failure}`, { name: attempt.displayName })}
+            </AppText>
+            {failure === 'inactive' ? (
+              <Button label={t('village.browse')} onPress={() => browse(attempt.id)} />
+            ) : (
+              <Button label={t('common.retry')} onPress={() => void choose(attempt)} />
+            )}
+          </Card>
+        )}
         {mandalId === null ? (
           <View style={{ gap: spacing.md }}>
             <AppText variant="heading" accessibilityRole="header">
               {t('village.chooseMandal')}
             </AppText>
-            {mandals.isPending ? (
+            {mandals.isPending && !mandals.isPaused ? (
               <AppText accessibilityLiveRegion="polite">{t('common.loading')}</AppText>
-            ) : mandals.isError ? (
+            ) : mandals.isError || mandals.isPaused ? (
               <Card>
                 <AppText>{t('village.loadError')}</AppText>
                 <Button
@@ -96,9 +162,11 @@ export default function VillageScreen() {
                   onPress={() => void mandals.refetch()}
                 />
               </Card>
+            ) : mandals.data?.length === 0 ? (
+              <EmptyState icon="search-outline" message={t('village.noMatch')} />
             ) : (
               <CardGrid>
-                {mandals.data.map((m) => (
+                {(mandals.data ?? []).map((m) => (
                   <Card
                     key={m.id}
                     onPress={() => setMandalId(m.id)}
@@ -121,12 +189,14 @@ export default function VillageScreen() {
               {t('village.chooseVillage', { mandal: mandal ? nameOf(mandal) : '' })}
             </AppText>
             <Button
+              disabled={saving}
               label={t('village.changeMandal')}
               variant="secondary"
               icon="arrow-back"
               onPress={() => {
                 setMandalId(null);
                 setFilter('');
+                setFailure(null);
               }}
             />
             <TextInput
@@ -137,9 +207,9 @@ export default function VillageScreen() {
               placeholderTextColor={colors.textSecondary}
               style={inputStyle}
             />
-            {villages.isPending ? (
+            {villages.isPending && !villages.isPaused ? (
               <AppText accessibilityLiveRegion="polite">{t('common.loading')}</AppText>
-            ) : villages.isError ? (
+            ) : villages.isError || villages.isPaused ? (
               <Card>
                 <AppText>{t('village.loadError')}</AppText>
                 <Button
@@ -153,7 +223,7 @@ export default function VillageScreen() {
             ) : (
               <CardGrid>
                 {shown.map((v) => {
-                  const selected = switching && state.villageId === v.id;
+                  const selected = switching && ctx.villageId === v.id;
                   const label =
                     (repeated.get(v.officialName) ?? 0) > 1
                       ? `${v.displayName} (LGD ${v.officialCode})`
@@ -161,7 +231,7 @@ export default function VillageScreen() {
                   return (
                     <Card
                       key={v.id}
-                      onPress={() => choose(v)}
+                      onPress={saving ? undefined : () => void choose(v)}
                       label={t('village.select', { name: label })}
                       stripe={selected ? colors.primary : undefined}
                     >

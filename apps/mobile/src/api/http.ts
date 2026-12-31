@@ -1,3 +1,4 @@
+import { timedFetch } from './timedFetch';
 import { Platform } from 'react-native';
 import * as nativeSession from './nativeSession';
 
@@ -29,6 +30,7 @@ export type ApiResult<T> =
   { ok: true; status: number; data: T } | { ok: false; status: number; problem: ApiProblem };
 
 type Options = {
+  boundHeaders?: Record<string, string>;
   body?: unknown;
   headers?: Record<string, string>;
   /** Attach the session (cookies are always sent on web; this adds bearer keys on Android). */
@@ -40,7 +42,7 @@ let csrfToken: string | null = null;
 
 async function webCsrf(): Promise<string | null> {
   if (csrfToken === null) {
-    const response = await fetch('/api/v1/auth/csrf', { credentials: 'same-origin' });
+    const response = await timedFetch('/api/v1/auth/csrf', { credentials: 'same-origin' });
     if (response.ok) csrfToken = ((await response.json()) as { csrfToken: string }).csrfToken;
   }
   return csrfToken;
@@ -50,11 +52,20 @@ export function setCsrfToken(token: string | null): void {
   csrfToken = token;
 }
 
+export async function sessionWriteHeaders(): Promise<Record<string, string> | null> {
+  const token = isWeb ? await webCsrf() : await nativeSession.accessKey();
+  if (!token) return null;
+  return isWeb ? { 'X-CSRF-Token': token } : { Authorization: `Bearer ${token}` };
+}
 async function send(method: string, path: string, options: Options): Promise<Response> {
-  const headers: Record<string, string> = { Accept: 'application/json', ...options.headers };
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    ...options.headers,
+    ...options.boundHeaders,
+  };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (options.language) headers['Accept-Language'] = options.language;
-  if (isWeb && method !== 'GET') {
+  if (isWeb && method !== 'GET' && !options.boundHeaders) {
     const token = await webCsrf();
     if (token) headers['X-CSRF-Token'] = token;
   }
@@ -62,7 +73,7 @@ async function send(method: string, path: string, options: Options): Promise<Res
     const access = await nativeSession.accessKey();
     if (access) headers.Authorization = `Bearer ${access}`;
   }
-  return fetch(apiUrl(path), {
+  return timedFetch(apiUrl(path), {
     method,
     headers,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
@@ -106,7 +117,7 @@ export async function request<T>(
         .catch(() => null);
       if ((peek as ApiProblem | null)?.code === 'csrf_failed') {
         setCsrfToken(null);
-        response = await send(method, path, options);
+        if (!options.boundHeaders) response = await send(method, path, options);
       }
     }
     if (response.status === 401 && options.auth && (await renewSession())) {

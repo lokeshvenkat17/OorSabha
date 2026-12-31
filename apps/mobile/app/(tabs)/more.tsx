@@ -1,3 +1,5 @@
+import { useSignOut } from '../../src/api/useSignOut';
+import { useVillageContext } from '../../src/state/VillageContext';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -48,7 +50,16 @@ export default function MoreScreen() {
 
   const go = (href: Destination) => () => router.push(href);
 
+  const { actor } = useVillageContext();
+  const leave = useSignOut();
   const reset = async () => {
+    if (actor) {
+      try {
+        await leave.mutateAsync();
+      } catch {
+        return;
+      }
+    }
     await actions.resetDemo();
     router.replace('/welcome');
   };
@@ -100,11 +111,13 @@ export default function MoreScreen() {
         {confirmingReset ? (
           <>
             <AppText>{t('more.resetHelp')}</AppText>
+            {leave.isError && <AppText>{t('signIn.logoutError')}</AppText>}
             <View style={styles.actions}>
               <Button
                 label={t('more.resetConfirm')}
                 variant="primary"
                 icon="refresh"
+                disabled={leave.isPending}
                 onPress={reset}
               />
               <Button

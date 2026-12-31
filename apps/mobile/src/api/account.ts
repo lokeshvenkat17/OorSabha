@@ -59,11 +59,9 @@ export async function signOut(): Promise<void> {
     await nativeSession.signOut();
     return;
   }
-  try {
-    await request('DELETE', '/api/v1/auth/sessions/current', { auth: true });
-  } finally {
-    setCsrfToken(null);
-  }
+  const result = await request('DELETE', '/api/v1/auth/sessions/current', { auth: true });
+  if (!result.ok && result.status !== 401) throw new Error('sign_out_failed');
+  setCsrfToken(null);
 }
 
 export const meKey = ['session', 'me'] as const;

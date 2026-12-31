@@ -11,6 +11,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '../src/components/AppText';
 import { ContentProvider } from '../src/data/ContentProvider';
 import { DemoStateProvider, useDemo } from '../src/state/DemoStateProvider';
+import { VillageProvider } from '../src/state/VillageContext';
 import { colors } from '../src/theme/tokens';
 
 const queryClient = new QueryClient();
@@ -46,7 +47,9 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <ContentProvider>
         <DemoStateProvider>
-          <Shell />
+          <VillageProvider>
+            <Shell />
+          </VillageProvider>
         </DemoStateProvider>
       </ContentProvider>
     </QueryClientProvider>

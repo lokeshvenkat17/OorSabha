@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLocalizer } from '../i18n/useLang';
+import { useVillageContext } from '../state/VillageContext';
 import { useSelectedVillage } from '../state/useSelectedVillage';
 import { contentMaxWidth, useBreakpoint } from '../theme/breakpoints';
 import { colors, radii, spacing } from '../theme/tokens';
@@ -73,6 +74,7 @@ export function TopBar() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const bp = useBreakpoint();
+  const { browseOnly } = useVillageContext();
 
   return (
     <View style={[styles.top, { paddingTop: insets.top }]}>
@@ -108,6 +110,7 @@ export function TopBar() {
         </View>
         <View style={[styles.barInner, { maxWidth: contentMaxWidth(bp), paddingTop: spacing.xs }]}>
           <VillageSwitcher />
+          {browseOnly && <AppText variant="caption">{t('village.browsing')}</AppText>}
         </View>
       </View>
     </View>

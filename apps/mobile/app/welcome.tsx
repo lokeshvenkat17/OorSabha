@@ -86,6 +86,11 @@ export default function WelcomeScreen() {
             onPress={() => router.push('/village')}
           />
 
+          <Button
+            label={t('more.signIn')}
+            variant="secondary"
+            onPress={() => router.push('/sign-in')}
+          />
           <View style={styles.notes}>
             <AppText variant="caption" color={colors.textSecondary}>
               {t('welcome.noSignIn')}

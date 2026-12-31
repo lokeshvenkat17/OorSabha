@@ -9,6 +9,9 @@ import { join } from 'node:path';
 import { launch } from './cdp.mjs';
 
 const BASE = (process.env.BASE_URL ?? 'http://localhost:8081').replace(/\/$/, '');
+const SHOP = process.env.SHOP_NAME ?? 'Sri Venkateswara Kirana';
+if (!['localhost', '127.0.0.1'].includes(new URL(BASE).hostname))
+  throw Error('Local backend required');
 const CUSTOMER_PHONE = process.env.CUSTOMER_PHONE;
 const SELLER_PHONE = process.env.SELLER_PHONE;
 const AGENT_PHONE = process.env.AGENT_PHONE;
@@ -115,9 +118,9 @@ try {
 
   // Daily Needs: shop, cart, sign-in on checkout, order.
   await b.clickText('Order now');
-  await b.waitForText('Sri Venkateswara Kirana');
+  await b.waitForText(SHOP);
   await b.shot(S('04-shops'));
-  await b.clickLabel('Sri Venkateswara Kirana');
+  await b.clickLabel(SHOP);
   await b.waitForText('Sona Masoori rice');
   // Categories come in the server's order (dairy, fruits, groceries, …). "Add" buttons: Curd, Milk, Bananas, oil, rice…
   await clickNth('Add', 1); // Milk ×1 (₹30)

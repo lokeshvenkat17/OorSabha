@@ -1,35 +1,29 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSignOut } from '../src/api/useSignOut';
+import { useRouter } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { fetchMe, meKey, signOut } from '../../src/api/account';
-import { apiConfigured } from '../../src/api/http';
-import { AppText } from '../../src/components/AppText';
-import { Badge } from '../../src/components/Badge';
-import { Button } from '../../src/components/Button';
-import { Card } from '../../src/components/Card';
-import { Screen } from '../../src/components/Layout';
-import { PageHeader } from '../../src/components/Sections';
-import { SignInPanel } from '../../src/components/SignInPanel';
-import { colors } from '../../src/theme/tokens';
+import { fetchMe, meKey } from '../src/api/account';
+import { apiConfigured } from '../src/api/http';
+import { AppText } from '../src/components/AppText';
+import { Badge } from '../src/components/Badge';
+import { Button } from '../src/components/Button';
+import { Card } from '../src/components/Card';
+import { Screen } from '../src/components/Layout';
+import { PageHeader } from '../src/components/Sections';
+import { SignInPanel } from '../src/components/SignInPanel';
+import { colors } from '../src/theme/tokens';
 
 /** Resident sign-in. Web keeps the session in HttpOnly cookies; Android keeps it in the secure store. */
 export default function SignInScreen() {
+  const router = useRouter();
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const me = useQuery({
     queryKey: meKey,
     queryFn: fetchMe,
     enabled: apiConfigured(),
     retry: false,
   });
-  const leave = useMutation({
-    mutationFn: signOut,
-    onSettled: async () => {
-      queryClient.setQueryData(meKey, null);
-      // Drop every cached answer that belonged to the signed-in person.
-      queryClient.removeQueries({ queryKey: ['session'] });
-    },
-  });
-
+  const leave = useSignOut();
   return (
     <Screen>
       <PageHeader title={t('signIn.title')} back={{ fallback: '/more' }} />
@@ -55,6 +49,8 @@ export default function SignInScreen() {
           <AppText color={colors.textSecondary}>
             {t('signIn.since', { time: new Date(me.data.signedInAt).toLocaleString() })}
           </AppText>
+          {leave.isError && <AppText>{t('signIn.logoutError')}</AppText>}
+          <Button label={t('village.continue')} onPress={() => router.replace('/')} />
           <Button
             label={t('signIn.signOut')}
             variant="secondary"

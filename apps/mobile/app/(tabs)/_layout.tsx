@@ -1,11 +1,14 @@
-import { Redirect, Tabs } from 'expo-router';
+import { VillageStatus } from '../../src/components/VillageStatus';
+import { useVillage } from '../../src/api/oorsabha';
+import { Button } from '../../src/components/Button';
+import { usePathname, useRouter, Redirect, Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Icon, type IconName } from '../../src/components/Icon';
 import { TopBar } from '../../src/components/Header';
-import { useDemo } from '../../src/state/DemoStateProvider';
+import { useVillageContext } from '../../src/state/VillageContext';
 import { useBreakpoint } from '../../src/theme/breakpoints';
 import { colors, radii, spacing } from '../../src/theme/tokens';
 
@@ -40,7 +43,6 @@ const HIDDEN_ROUTES = [
   'directory',
   'profile',
   'about',
-  'sign-in',
   'daily-needs',
   'shop/[sellerId]',
   'orders',
@@ -52,17 +54,32 @@ const HIDDEN_ROUTES = [
  */
 export default function TabsLayout() {
   const { t } = useTranslation();
-  const { state, ready } = useDemo();
+  const { actor, villageId, loading, error, retry } = useVillageContext();
   const bp = useBreakpoint();
   const { width } = useWindowDimensions();
+  const router = useRouter();
+  const detail = useVillage(villageId);
   const sidebar = bp === 'wide';
 
+  // Shop guards its own delivery context. Order history belongs to the account, not a village.
+  const path = usePathname();
+  const commerceDetail = path.startsWith('/shop/') || path === '/orders';
   // Wait for stored state before deciding; redirecting early would send a returning user to welcome.
-  if (!ready) return null;
-  if (!state.onboarded || !state.villageId) {
-    return <Redirect href="/welcome" />;
+  if (!commerceDetail && (loading || error)) return <VillageStatus failed={error} retry={retry} />;
+  if (!commerceDetail && !villageId) {
+    return <Redirect href={actor ? '/village' : '/welcome'} />;
   }
 
+  if (!commerceDetail && (detail.isError || detail.isPaused || detail.isPending))
+    return (
+      <>
+        <VillageStatus
+          failed={detail.isError || detail.isPaused}
+          retry={() => void detail.refetch()}
+        />
+        <Button label={t('more.switchVillage')} onPress={() => router.replace('/village')} />
+      </>
+    );
   return (
     <Tabs
       backBehavior="history"
