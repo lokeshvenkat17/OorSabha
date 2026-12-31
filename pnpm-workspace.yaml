@@ -22,3 +22,14 @@ overrides:
   # Every dependent (eslint 9, @expo/spawn-async, execa, foreground-child, @react-native/debugger-shell)
   # declares ^7.0.x, so a same-major floor is compatible. Remove once dependents require >=7.1.1.
   cross-spawn: ^7.1.1
+  # Security (pnpm audit, Dec 2026): node-forge <1.5.0 has high advisories; @expo/cli declares ^1.4.0, so a
+  # same-major floor is compatible. Remove once Expo requires >=1.5.0.
+  node-forge: ^1.5.0
+  # Security: parse5 <8.1.1 (GHSA-wp8c-jm64-5g84). Used only by jsdom in the Jest test environment, never shipped.
+  # jsdom 26 declares ^7; the Jest suite is the compatibility check. Remove when jest-expo moves to a newer jsdom.
+  parse5: ^8.1.1
+  # December audit: keep each ws and js-yaml consumer on its existing major.
+  'ws@>=7 <8': ^7.5.16
+  'ws@>=8 <9': ^8.23.4
+  'js-yaml@>=3 <4': ^3.15.3
+  'js-yaml@>=4 <5': ^4.3.3
