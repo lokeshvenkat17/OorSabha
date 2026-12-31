@@ -1,4 +1,5 @@
 using Villora.Api.Commerce;
+using Villora.Api.Community;
 using Villora.Api.Geography;
 using Villora.Api.Health;
 using Villora.Api.Hosting;
@@ -44,6 +45,7 @@ builder.Services.AddVilloraRateLimiting();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<PageCursors>();
 builder.Services.AddGeographyPublication();
+builder.Services.AddVillageSelection();
 builder.Services.AddVilloraIdentity();
 builder.Services.AddScoped<Villora.Modules.Commerce.Application.CommerceService>();
 // Malformed or unknown-field JSON is a 400 problem in every environment, never a developer exception page.
@@ -61,6 +63,7 @@ var app = builder.Build();
 
 // Fail at startup, not on the first request, if the publication scope is misconfigured.
 _ = app.Services.GetRequiredService<Villora.Modules.Geography.Reading.PublicationScope>();
+_ = app.Services.GetRequiredService<ActiveVillageCodes>();
 app.ValidateIdentityConfiguration();
 
 app.UseVilloraForwardedHeaders();
@@ -78,6 +81,7 @@ v1.MapHealthEndpoints();
 v1.MapGeographyEndpoints();
 v1.MapAuthEndpoints();
 v1.MapCommerceEndpoints();
+v1.MapVillageSelection();
 app.MapWebApp();
 
 await app.RunAsync();

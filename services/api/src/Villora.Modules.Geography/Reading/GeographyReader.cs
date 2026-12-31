@@ -333,6 +333,9 @@ public static class GeographyReader
         return query.Where(s => districts.Any(d => d.StateId == s.Id));
     }
 
+    /// <summary>Composable read model for features activated in a subset of the published villages.</summary>
+    public static IQueryable<Guid> PublishedVillageIds(DbContext db, PublicationScope scope, string[] villageCodes) =>
+        PublishedVillages(db, scope).Where(v => villageCodes.Contains(v.LgdCode)).Select(v => v.Id);
     private static IQueryable<RevenueVillage> PublishedVillages(DbContext db, PublicationScope scope)
     {
         var subdistricts = PublishedSubdistricts(db, scope);

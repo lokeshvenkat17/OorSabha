@@ -1,4 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Villora.Modules.Community.Domain;
+using Villora.Modules.Geography.Domain;
+using Villora.Modules.Identity.Domain;
 
 namespace Villora.Api.Persistence;
 
@@ -14,5 +17,9 @@ public sealed class VilloraDbContext(DbContextOptions<VilloraDbContext> options)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(assembly);
         }
+        // Cross-module foreign keys belong to the composition root.
+        var residents = modelBuilder.Entity<ResidentRelationship>();
+        residents.HasOne<User>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+        residents.HasOne<RevenueVillage>().WithMany().HasForeignKey(r => r.VillageId).OnDelete(DeleteBehavior.Restrict);
     }
 }

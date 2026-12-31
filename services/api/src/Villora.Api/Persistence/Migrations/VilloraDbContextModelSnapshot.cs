@@ -445,6 +445,44 @@ namespace Villora.Api.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Villora.Modules.Community.Domain.ResidentRelationship", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("VillageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("village_id");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.HasKey("UserId", "VillageId");
+
+                    b.HasIndex("VillageId");
+
+                    b.ToTable("residents", "community");
+                });
+
+            modelBuilder.Entity("Villora.Modules.Community.Domain.VillagePreference", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("VillageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("village_id");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("UserId", "VillageId");
+
+                    b.ToTable("village_preferences", "community");
+                });
+
             modelBuilder.Entity("Villora.Modules.Geography.Domain.District", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1299,6 +1337,30 @@ namespace Villora.Api.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("SellerId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Villora.Modules.Community.Domain.ResidentRelationship", b =>
+                {
+                    b.HasOne("Villora.Modules.Identity.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Villora.Modules.Geography.Domain.RevenueVillage", null)
+                        .WithMany()
+                        .HasForeignKey("VillageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Villora.Modules.Community.Domain.VillagePreference", b =>
+                {
+                    b.HasOne("Villora.Modules.Community.Domain.ResidentRelationship", null)
+                        .WithMany()
+                        .HasForeignKey("UserId", "VillageId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

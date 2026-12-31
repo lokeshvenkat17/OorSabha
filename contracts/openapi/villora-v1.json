@@ -2063,6 +2063,106 @@
           }
         }
       }
+    },
+    "/api/v1/me/village": {
+      "get": {
+        "tags": [
+          "Community"
+        ],
+        "summary": "Read the signed-in account’s eligible selection, or null",
+        "operationId": "GetSelectedVillage",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelectedVillage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Community"
+        ],
+        "summary": "Select a published pilot village; cookie sessions require same-origin CSRF protection",
+        "operationId": "SelectVillage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectVillageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelectedVillage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3000,6 +3100,34 @@
         },
         "additionalProperties": false
       },
+      "SelectedVillage": {
+        "required": [
+          "villageId"
+        ],
+        "type": "object",
+        "properties": {
+          "villageId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "SelectVillageRequest": {
+        "required": [
+          "villageId"
+        ],
+        "type": "object",
+        "properties": {
+          "villageId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
       "SellerProfile": {
         "required": [
           "id",
@@ -3352,6 +3480,9 @@
     },
     {
       "name": "Delivery"
+    },
+    {
+      "name": "Community"
     }
   ]
 }
